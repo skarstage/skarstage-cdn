@@ -9,8 +9,8 @@ html.sk-scrolled .block-header{background-color:rgba(17,18,20,.86)!important;-we
 .block-header a.item-content{text-decoration:none!important}
 /* Pagrindine nuotrauka: letas priartejimas */
 #ai-RfWFZS .block-background{overflow:hidden}
-#ai-RfWFZS .block-background__image{animation:skKenBurns 26s ease-in-out infinite alternate;transform-origin:50% 40%}
-@keyframes skKenBurns{from{transform:scale(1)}to{transform:scale(1.1)}}
+#ai-RfWFZS .block-background__image{animation:skKenBurns 26s ease-in-out infinite alternate;transform-origin:50% 40%;filter:blur(3px)}
+@keyframes skKenBurns{from{transform:scale(1.04)}to{transform:scale(1.14)}}
 /* Logotipas vietoj SKARSTAGE teksto + perskridimas i virsutine juosta */
 #ai-RfWFZS h1{opacity:0!important}
 .sk-flylogo{position:fixed;z-index:10000;pointer-events:none;object-fit:contain;will-change:transform,left,top,width,height;filter:drop-shadow(0 4px 24px rgba(0,0,0,.45))}
