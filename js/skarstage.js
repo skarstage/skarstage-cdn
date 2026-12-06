@@ -63,8 +63,7 @@
 
   function home(){
     var hero=document.getElementById(CONFIG.heroId); if(!hero) return;
-    var h1=hero.querySelector('h1');
-    if(h1){ var box=h1.closest('.layout-element__component'); if(box&&!box.querySelector('.sk-sub')){ box.style.position='relative'; var s=document.createElement('p'); s.className='sk-sub'; s.textContent=CONFIG.heroSubtitle; box.appendChild(s);} }
+    /* Paantraste dabar gyvena tik virsutineje juostoje (SKP-HEADER-SUB). Hero dalyje jos NEkurti: ji sukele sokinejima. */
     var titles=[].slice.call(hero.querySelectorAll('.layout-element__component--GridTextBox')).filter(function(t){return !t.querySelector('h1');});
     cards(hero,titles);
     if(!document.getElementById('sk-sizes')){
