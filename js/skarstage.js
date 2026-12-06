@@ -84,6 +84,9 @@
   function measureSlot(){
     var hero=document.getElementById(CONFIG.heroId); if(!hero) return null; var h1=hero.querySelector('h1'); if(!h1) return null;
     var box=h1.closest('.layout-element__component')||h1, r=box.getBoundingClientRect(), hl=headerLogo(); if(!hl) return null;
+    /* Builder ieinant animacija slenka teksta (translateY): matuojam GALUTINE vieta, kad logotipas nesoktu */
+    var ty=0; try{ var le=box.closest('.layout-element'); if(le){ ty=new DOMMatrix(getComputedStyle(le).transform).m42||0; } }catch(e){}
+    r={top:r.top-ty,left:r.left,width:r.width,height:r.height};
     var ratio=(hl.naturalWidth&&hl.naturalHeight)?hl.naturalWidth/hl.naturalHeight:2.08;
     var mobile=window.innerWidth<=920, h=Math.min(r.height*(mobile?1:1.15), (r.width*0.9)/ratio), w=h*ratio;
     return {top:r.top+window.scrollY+(r.height-h)/2, left:r.left+(r.width-w)/2, w:w, h:h};
