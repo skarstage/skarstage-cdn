@@ -1,6 +1,4 @@
 /* Isitraukta is gyvos svetaines */
-{"@context":"https://schema.org/","name":"Skarstage","url":"https://skarstage.lt","description":"Skarstage – scenų nuoma ir montavimas, Layher konstrukcijos, pakylos, garso bokštai ir LED ekranų atramos. Standartinės scenos: 12×10, 10×8, 8×6, 6×4 m.","inLanguage":"lt","keywords":["renginių techninis aptarnavimas","scena","apšvietimas"],"@type":"WebSite"}
-
 (function(){
   /* ===== CONFIG: tekstus galima keisti cia ===== */
   var CONFIG={
