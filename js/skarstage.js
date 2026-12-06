@@ -1,0 +1,217 @@
+/* Isitraukta is gyvos svetaines */
+{"@context":"https://schema.org/","name":"Skarstage","url":"https://skarstage.lt","description":"Skarstage – scenų nuoma ir montavimas, Layher konstrukcijos, pakylos, garso bokštai ir LED ekranų atramos. Standartinės scenos: 12×10, 10×8, 8×6, 6×4 m.","inLanguage":"lt","keywords":["renginių techninis aptarnavimas","scena","apšvietimas"],"@type":"WebSite"}
+
+(function(){
+  /* ===== CONFIG: tekstus galima keisti cia ===== */
+  var CONFIG={
+    heroSubtitle:'Scen\u0173 bei pakyl\u0173 nuoma, Layher konstrukcijos, montavimas ir demontavimas j\u016bs\u0173 renginiui',
+    sizesEyebrow:'Standartin\u0117s scenos',
+    sizesTitle:'Keturi lauko scen\u0173 dyd\u017eiai',
+    sizesLead:'Tinka koncertams, festivaliams, miesto \u0161vent\u0117ms ir \u012fmoni\u0173 renginiams. Kitokiems poreikiams \u2013 individual\u016bs Layher sprendimai.',
+    sizes:[[6,4],[8,6],[10,8],[12,10]],
+    systems:['LAYHER','ALUSTAGE'],
+    ctaText:'Gauti pasi\u016blym\u0105',
+    ctaHref:'#uzklausa',
+    heroId:'ai-RfWFZS'
+  };
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var path='';
+
+  function onScroll(){document.documentElement.classList.toggle('sk-scrolled',window.scrollY>40);}
+  window.addEventListener('scroll',onScroll,{passive:true});
+
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(!e.isIntersecting) return; e.target.classList.add('sk-in'); if(e.target.hasAttribute('data-sk-count')) count(e.target); io.unobserve(e.target); });
+  },{threshold:.2}):null;
+  function watch(el){ if(io&&!reduced){io.observe(el);} else {el.classList.add('sk-in'); if(el.hasAttribute('data-sk-count')) el.textContent=el.getAttribute('data-sk-count');} }
+  function count(el){
+    var to=+el.getAttribute('data-sk-count'); if(reduced){el.textContent=to;return;}
+    var t0=null,d=1400; function step(t){ if(!t0)t0=t; var p=Math.min((t-t0)/d,1); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); } requestAnimationFrame(step);
+  }
+
+  function gpos(el){
+    var le=el.closest('.layout-element'), st=le?(le.getAttribute('style')||''):'';
+    var c=st.match(/--grid-column:\s*(\d+)\s*\/\s*(\d+)/), r=st.match(/--grid-row:\s*(\d+)\s*\/\s*(\d+)/);
+    return c?{c0:+c[1],c1:+c[2],r0:r?+r[1]:0,r1:r?+r[2]:0}:null;
+  }
+  function cards(block,titles){
+    var imgs=[].slice.call(block.querySelectorAll('.layout-element__component--GridImage'));
+    if(!imgs.length||imgs.length!==titles.length) return;
+    var used=[];
+    imgs.forEach(function(img){
+      var a=gpos(img), best=-1, bs=-1e9;
+      titles.forEach(function(t,j){
+        if(used.indexOf(j)>-1) return; var b=gpos(t), sc;
+        if(a&&b){ sc=(Math.min(a.c1,b.c1)-Math.max(a.c0,b.c0))*100-Math.min(Math.abs(b.r0-a.r1),Math.abs(a.r0-b.r1)); }
+        else { var r=img.getBoundingClientRect(),q=t.getBoundingClientRect(); sc=-Math.abs((q.left+q.width/2)-(r.left+r.width/2))-Math.abs(q.top-r.bottom)*0.5; }
+        if(sc>bs){bs=sc;best=j;}
+      });
+      if(best<0) return; used.push(best); var tb=titles[best];
+      img.classList.add('sk-card');
+      if(!img.querySelector('.sk-card-title')){
+        var t=tb.firstElementChild?tb.firstElementChild.cloneNode(true):document.createElement('p');
+        if(!tb.firstElementChild) t.textContent=tb.innerText;
+        t.classList.add('sk-card-title'); img.appendChild(t);
+      }
+      var le=tb.closest('.layout-element'); if(le) le.classList.add('sk-hidden-title');
+    });
+  }
+
+  function nav(){
+    [].forEach.call(document.querySelectorAll('.block-header a.item-content'),function(a){
+      var p=(a.pathname||'').replace(/\/+$/,''); a.classList.toggle('sk-active',p===path);
+    });
+  }
+
+  function home(){
+    var hero=document.getElementById(CONFIG.heroId); if(!hero) return;
+    var h1=hero.querySelector('h1');
+    if(h1){ var box=h1.closest('.layout-element__component'); if(box&&!box.querySelector('.sk-sub')){ box.style.position='relative'; var s=document.createElement('p'); s.className='sk-sub'; s.textContent=CONFIG.heroSubtitle; box.appendChild(s);} }
+    var titles=[].slice.call(hero.querySelectorAll('.layout-element__component--GridTextBox')).filter(function(t){return !t.querySelector('h1');});
+    cards(hero,titles);
+    if(!document.getElementById('sk-sizes')){
+      var sec=document.createElement('div'); sec.id='sk-sizes'; sec.setAttribute('role','region'); sec.className='sk-sizes';
+      var html='<div class="sk-wrap"><p class="sk-eyebrow sk-reveal">'+CONFIG.sizesEyebrow+'</p><h2 class="sk-h2 sk-reveal">'+CONFIG.sizesTitle+'</h2><p class="sk-lead sk-reveal">'+CONFIG.sizesLead+'</p><div class="sk-grid">';
+      CONFIG.sizes.forEach(function(s){ html+='<div class="sk-size sk-reveal"><p class="sk-size-dim">'+s[0]+'\u00d7'+s[1]+'<small>m</small></p><p class="sk-size-area"><b data-sk-count="'+(s[0]*s[1])+'">0</b> m\u00b2 scenos ploto</p></div>'; });
+      html+='</div><div class="sk-cta-row sk-reveal"><p class="sk-systems">Dirbame su'+CONFIG.systems.map(function(x){return ' <b>'+x+'</b>';}).join(' \u00b7')+'</p><a class="sk-btn" href="'+CONFIG.ctaHref+'">'+CONFIG.ctaText+'</a></div></div>';
+      sec.innerHTML=html; hero.insertAdjacentElement('afterend',sec);
+      [].forEach.call(sec.querySelectorAll('.sk-reveal,[data-sk-count]'),watch);
+      [].forEach.call(sec.querySelectorAll('.sk-size'),function(c,i){c.style.transitionDelay=(i*0.1)+'s';});
+    }
+  }
+
+
+  /* ===== Logotipas: is hero i virsutine juosta ===== */
+  var fly=null, slot=null;
+  function headerLogo(){ var l=[].slice.call(document.querySelectorAll('.block-header-logo__image')).filter(function(i){var r=i.getBoundingClientRect();return r.width>0&&r.height>0;}); return l[0]||null; }
+  function measureSlot(){
+    var hero=document.getElementById(CONFIG.heroId); if(!hero) return null; var h1=hero.querySelector('h1'); if(!h1) return null;
+    var box=h1.closest('.layout-element__component')||h1, r=box.getBoundingClientRect(), hl=headerLogo(); if(!hl) return null;
+    var ratio=(hl.naturalWidth&&hl.naturalHeight)?hl.naturalWidth/hl.naturalHeight:2.08;
+    var mobile=window.innerWidth<=920, h=Math.min(r.height*(mobile?1:1.15), (r.width*0.9)/ratio), w=h*ratio;
+    return {top:r.top+window.scrollY+(r.height-h)/2, left:r.left+(r.width-w)/2, w:w, h:h};
+  }
+  function updateFly(){
+    if(!fly||!slot) return; var hl=headerLogo(); if(!hl) return;
+    var t=hl.getBoundingClientRect(), D=Math.max(1,slot.top-t.top), p=Math.min(1,Math.max(0,window.scrollY/D)), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    fly.style.top=(slot.top+(t.top-slot.top)*e)+'px'; fly.style.left=(slot.left+(t.left-slot.left)*e)+'px';
+    fly.style.width=(slot.w+(t.width-slot.w)*e)+'px'; fly.style.height=(slot.h+(t.height-slot.h)*e)+'px';
+    var docked=p>=1; document.documentElement.classList.toggle('sk-logo-docked',docked); fly.style.opacity=docked?'0':'1';
+  }
+  function logoHome(){
+    var hl=headerLogo(); if(!hl||!hl.complete) return;
+    document.documentElement.classList.add('sk-home');
+    if(!fly||!document.body.contains(fly)){ fly=document.createElement('img'); fly.className='sk-flylogo'; fly.alt=''; fly.setAttribute('aria-hidden','true'); document.body.appendChild(fly); }
+    if(fly.src!==(hl.currentSrc||hl.src)) fly.src=hl.currentSrc||hl.src;
+    slot=measureSlot(); updateFly();
+  }
+  function logoOff(){ document.documentElement.classList.remove('sk-home','sk-logo-docked'); if(fly&&fly.parentNode) fly.parentNode.removeChild(fly); fly=null; slot=null; }
+  var raf=0; window.addEventListener('scroll',function(){ if(raf) return; raf=requestAnimationFrame(function(){raf=0; updateFly();}); },{passive:true});
+  window.addEventListener('resize',function(){ if(fly){ slot=measureSlot(); updateFly(); } });
+
+  function projects(){
+    var blocks=new Set();
+    [].forEach.call(document.querySelectorAll('.layout-element__component--GridImage'),function(c){var b=c.closest('section'); if(b) blocks.add(b);});
+    blocks.forEach(function(b){ cards(b,[].slice.call(b.querySelectorAll('.layout-element__component--GridTextBox')).filter(function(t){return t.querySelector('h3');})); });
+  }
+
+  function hydrated(){ var m=document.querySelector('main.page'), isl=m&&m.closest('astro-island'); return !isl||!isl.hasAttribute('ssr'); }
+  function run(){ path=location.pathname.replace(/\/+$/,''); onScroll(); if(!hydrated()){ setTimeout(later,300); return; } nav(); if(path===''){ home(); logoHome(); } else { logoOff(); } if(/igyvendinti-projektai/.test(path)) projects(); }
+  var tm; function later(){clearTimeout(tm);tm=setTimeout(run,250);}
+  if(document.readyState!=='loading') later(); else document.addEventListener('DOMContentLoaded',later);
+  window.addEventListener('load',later);
+  new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
+/* SKP-GALERIJA v7 */(function(){
+  var BASE='https://assets.zyrosite.com/aFFBRQI4wQj8Hs5K/';
+  function u(f){return BASE+f;}
+  var PROJECTS=[
+    {title:'Tesonet House Party 2026',text:"Tesonet House Party 2026💥\nDžiaugiamės galėdami prisidėti prie šio įspūdingo renginio įgyvendinimo.\nŠiam projektui panaudojome net 10 tonų „Layher\" konstrukcijų bei sumontavome unikalią stogo sistemą, užtikrinančią saugumą, stabilumą ir išskirtinį vizualinį rezultatą.\nDidžiuojamės galėdami būti tokių aukšto lygio renginių dalimi. Ačiū už pasitikėjimą!\nTai gali būti ir jūsų renginio scena!",photos:['tesonet-1-cY7CaQYUaibOPx5o.jpg','tesonet-2-GhPoaDOkhILRWTag.jpg','tesonet-3-IBXSouTTc23rWCH6.jpg','tesonet-4-dk50kePnqf7HldNW.jpg','tesonet-5-5dG3OaWETNCQCuSq.jpg']},
+    {title:'SOLO ANSAMBLIS | KAUNAS',text:"SOLO ANSAMBLIS | KAUNAS\nSTAGE: 10x8 - skarstage",photos:['solo-1-ADoc4ZBcNi3UDLhq.jpg','solo-2-6Hubh9An2CS9dsva.jpg','solo-3-tQt1SyYbTJATKDcB.jpg','solo-4-ScksEEZAl8RKpv6w.jpg','solo-5-dxOHkQfLKIXnxfwb.jpg','solo-6-zbjluDxyYTKjSaWQ.jpg']},
+    {title:'Fluxus Festivalis 2026',text:"Rugsėjo 19-ąją Parodos kalnas vienam vakarui nuskriejo į kitą orbitą, kurioje puodai ir šaukštai prabyla muzika, pilys statomos iš dėžių, o žvaigždės vaikšto tarp žmonių! Džiaugiamės galėję prisidėti ir mes prie šio renginio! Renginio infrastruktūrai panaudojome Layher sistemą, užtikrinančią patikimą ir saugią konstrukciją. Ačiū Kauno menininkų namai už pasitikėjimą ir galimybę būti šio renginio dalimi!",photos:['fluxus-1-pPVfIrwCqLjJ7wnh.jpg','fluxus-2-QYALYBjb3fcOswTF.jpg','fluxus-3-J6GkYcJVtmzSETFk.jpg','fluxus-4-nh1mgdDYHgVvNsaD.jpg','fluxus-5-Cpp0IVWbyXMm9IcL.jpg','fluxus-6-ax072FMwkj8Zd87s.jpg','fluxus-7-5f3IQmFeyZR8ZsCU.jpg']}
+  ];
+  function hydrated(){var m=document.querySelector('main.page');var isl=m&&m.closest('astro-island');return !isl||!isl.hasAttribute('ssr');}
+  function hideOld(sec,heading){
+    [].forEach.call(sec.querySelectorAll('img'),function(im){
+      if(getComputedStyle(im).position==='fixed')return;
+      if(im.getBoundingClientRect().width<60)return;
+      var t=im,target=null;
+      for(var i=0;i<7&&t&&t!==sec;i++){ if(getComputedStyle(t).gridRow!=='auto' && !(heading&&t.contains(heading))) target=t; t=t.parentElement; }
+      if(target)target.classList.add('skp-oldhide');
+    });
+    [].forEach.call(sec.querySelectorAll('*'),function(el){
+      if(el.children.length===0 && (el.textContent||'').trim()==='\u2192'){
+        var g=el; for(var i=0;i<5;i++){ if(getComputedStyle(g).gridRow!=='auto' && !(heading&&g.contains(heading)))break; if(g.parentElement&&g.parentElement!==sec)g=g.parentElement; }
+        g.classList.add('skp-oldhide');
+      }
+    });
+  }
+  var idx=0,cur=null;
+  function show(i){var lb=document.getElementById('skp-lb');if(!lb||!cur)return;var tr=lb.querySelector('.skp-track');var n=cur.photos.length;idx=(i+n)%n;tr.style.transform='translateX('+(-idx*100)+'%)';var c=lb.querySelector('.skp-counter');if(c)c.textContent=(idx+1)+' / '+n;}
+  function openLB(p){cur=p;idx=0;
+    var lb=document.getElementById('skp-lb');
+    if(!lb){lb=document.createElement('div');lb.id='skp-lb';
+      lb.innerHTML='<button class="skp-close" aria-label="Uždaryti">\u00D7</button><div class="skp-lb-inner"><h2 class="skp-lb-title"></h2><p class="skp-lb-text"></p><div class="skp-slider"><div class="skp-track"></div><button class="skp-nav skp-prev" aria-label="Atgal">\u2039</button><button class="skp-nav skp-next" aria-label="Pirmyn">\u203A</button><div class="skp-counter"></div></div></div>';
+      document.body.appendChild(lb);
+      lb.querySelector('.skp-close').onclick=closeLB;
+      lb.querySelector('.skp-prev').onclick=function(){show(idx-1);};
+      lb.querySelector('.skp-next').onclick=function(){show(idx+1);};
+      lb.onclick=function(e){if(e.target===lb)closeLB();};
+      document.addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLB();if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1);});
+      var sx=0;var sl=lb.querySelector('.skp-slider');
+      sl.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+      sl.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40){show(idx+(dx<0?1:-1));}},{passive:true});
+    }
+    lb.querySelector('.skp-lb-title').textContent=p.title;
+    lb.querySelector('.skp-lb-text').textContent=p.text;
+    var tr=lb.querySelector('.skp-track');tr.innerHTML='';tr.style.transition='none';tr.style.transform='translateX(0)';
+    p.photos.forEach(function(f){var s=document.createElement('div');s.className='skp-slide';var im=document.createElement('img');im.src=u(f);im.loading='lazy';s.appendChild(im);tr.appendChild(s);});
+    lb.querySelector('.skp-counter').textContent='1 / '+p.photos.length;
+    lb.style.display='block';lb.scrollTop=0;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){tr.style.transition='';lb.classList.add('open');});});
+    document.body.classList.add('skp-lock');
+  }
+  function closeLB(){var lb=document.getElementById('skp-lb');if(!lb)return;lb.classList.remove('open');document.body.classList.remove('skp-lock');setTimeout(function(){if(lb&&!lb.classList.contains('open'))lb.style.display='none';},360);}
+  function build(){
+    if(!/igyvendinti-projektai/.test(location.pathname))return;
+    var sec=document.getElementById('ai-JOys0x');if(!sec)return;
+    if(document.getElementById('skp-gallery'))return;
+    var heading=document.getElementById('ai-Ne_Jbr');if(!heading)return;
+    hideOld(sec,heading);
+    var gal=document.createElement('div');gal.id='skp-gallery';
+    PROJECTS.forEach(function(p){
+      var c=document.createElement('div');c.className='skp-card';
+      var im=document.createElement('img');im.src=u(p.photos[0]);im.alt=p.title;im.loading='lazy';
+      var ov=document.createElement('div');ov.className='skp-ov';var h=document.createElement('h3');h.textContent=p.title;ov.appendChild(h);
+      c.appendChild(im);c.appendChild(ov);
+      c.addEventListener('click',function(){openLB(p);});
+      gal.appendChild(c);
+    });
+    heading.parentNode.insertBefore(gal,heading.nextSibling);
+  }
+  function run(){ if(!/igyvendinti-projektai/.test(location.pathname))return; if(!hydrated()){return setTimeout(run,120);} build(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  window.addEventListener('popstate',function(){setTimeout(run,250);});
+})();
+
+/* SKP-HEADER-SUB v3 */
+(function(){
+  var TXT="Scenų bei pakylų nuoma, Layher konstrukcijos, montavimas ir demontavimas jūsų renginiui";
+  var sub=null,menuEl=null,logoEl=null;
+  function header(){return document.querySelector("header");}
+  function findMenu(h){var all=h.getElementsByTagName("*");for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length===0){var t=(e.textContent||"").trim();if(t==="Pagrindinis")return e;}}return null;}
+  function ensure(){var h=header();if(!h)return false;var subs=document.getElementsByClassName("sk-sub");for(var i=subs.length-1;i>=0;i--){if(!h.contains(subs[i])&&subs[i].parentNode)subs[i].parentNode.removeChild(subs[i]);}sub=h.querySelector(".sk-sub");if(!sub){sub=document.createElement("div");sub.className="sk-sub";sub.textContent=TXT;h.appendChild(sub);}else if(!sub.textContent.trim()){sub.textContent=TXT;}menuEl=findMenu(h);logoEl=h.querySelector(".block-header-logo__i,[class*=\"header-logo\"] img,[class*=\"header-logo\"]");return true;}
+  function place(){if(!sub)return;var iw=window.innerWidth;var lr=logoEl?logoEl.getBoundingClientRect().right:380;var ml=menuEl?menuEl.getBoundingClientRect().left:iw*0.78;sub.style.left=(lr+26)+"px";sub.style.right=(iw-ml+26)+"px";}
+  function apply(){var h=header();if(!h)return;if(!sub||!h.contains(sub)){ensure();place();}if(sub){var y=window.pageYOffset||document.documentElement.scrollTop||0;sub.style.setProperty("opacity",Math.max(0,Math.min(1,(y-60)/140)),"important");}}
+  var ticking=false;
+  function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;apply();});}
+  ensure();place();apply();
+  var n=0,iv=setInterval(function(){ensure();place();apply();if(++n>30)clearInterval(iv);},500);
+  window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",function(){ensure();place();},{passive:true});
+  (function(){var h=header();if(!h||!h.parentNode)return;var t;var mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){ensure();place();apply();},200);});try{mo.observe(h.parentNode,{childList:true});}catch(e){}})();
+  function reassert(){var k=0,iv2=setInterval(function(){ensure();place();apply();if(++k>10)clearInterval(iv2);},250);}
+  window.addEventListener("popstate",reassert);
+  document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("header a");if(a)reassert();},true);
+})();
