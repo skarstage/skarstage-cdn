@@ -112,6 +112,16 @@ header .sk-sub{display:block!important;position:absolute!important;top:50%!impor
 /* SKP-HERO-STABLE */
 #ai-OR7TQS h1{display:block!important;min-height:0!important}
 
+/* SKP-SLAPUKAI v1 */
+#skck{position:fixed;left:12px;right:12px;bottom:12px;z-index:99990;max-width:880px;margin:0 auto;display:flex;gap:16px;align-items:center;padding:16px 20px;background:#1b1b1d;color:#e8e8e8;border:1px solid #333;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-family:Poppins,sans-serif;font-size:13px;line-height:1.55;text-align:left}
+#skck p{margin:0;flex:1}
+#skck a.skck-link,#skck a.skpp-link{color:#fff!important}
+#skck .skck-btns{display:flex;gap:10px;flex-shrink:0}
+#skck button{min-width:112px;padding:10px 18px;border:1px solid #e5371f;border-radius:50px;background:#e5371f;color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#skck button:hover{background:#c42c17;border-color:#c42c17}
+@media (max-width:640px){#skck{flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px}#skck button{flex:1}}
+a.skck-link{color:inherit!important;text-decoration:underline!important;cursor:pointer}
+
 /* SKP-PRIVATUMAS v1 */
 .skpp-note{margin:12px 0 0!important;text-align:center;font-family:Poppins,sans-serif;font-size:12px;line-height:1.5;color:#b9bbc0!important;width:100%;flex-basis:100%;grid-column:1/-1}
 a.skpp-link{color:inherit!important;text-decoration:underline!important;cursor:pointer}

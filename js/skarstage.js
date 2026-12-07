@@ -223,6 +223,59 @@
   document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("header a");if(a)reassert();},true);
 })();
 
+/* SKP-SLAPUKAI v1 */
+(function(){
+  /* Kai atsiras ID, irasyti cia. Tuscia = niekas neikeliama.
+     Pakeitus ID, lankytoju sutikimo paklausiama is naujo. */
+  var IDS={metaPixel:'', googleAds:'', analytics:''};
+  var KEY='sk-slapukai';
+  var SIG=[IDS.metaPixel,IDS.googleAds,IDS.analytics].join('|');
+  var bar=null, loaded=false;
+
+  function read(){try{var v=JSON.parse(localStorage.getItem(KEY));return v&&v.sig===SIG?v:null;}catch(e){return null;}}
+  function save(ok){try{localStorage.setItem(KEY,JSON.stringify({ok:ok,sig:SIG,date:new Date().toISOString()}));}catch(e){}}
+  function script(src){var s=document.createElement('script');s.async=true;s.src=src;document.head.appendChild(s);}
+  function load(){
+    if(loaded) return; loaded=true;
+    var g=[IDS.analytics,IDS.googleAds].filter(Boolean);
+    if(g.length){
+      window.dataLayer=window.dataLayer||[];
+      window.gtag=function(){window.dataLayer.push(arguments);};
+      window.gtag('js',new Date());
+      g.forEach(function(id){window.gtag('config',id);});
+      script('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(g[0]));
+    }
+    if(IDS.metaPixel&&!window.fbq){
+      var f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments);};
+      window._fbq=f; f.push=f; f.loaded=true; f.version='2.0'; f.queue=[];
+      script('https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init',IDS.metaPixel); window.fbq('track','PageView');
+    }
+  }
+  function hide(){if(bar&&bar.parentNode)bar.parentNode.removeChild(bar);}
+  function choose(ok){
+    save(ok); hide();
+    if(ok) load();
+    else if(loaded) location.reload();
+  }
+  function show(){
+    if(bar&&bar.parentNode) return;
+    bar=document.createElement('div'); bar.id='skck';
+    bar.setAttribute('role','region'); bar.setAttribute('aria-label','Slapukai');
+    bar.innerHTML='<p><strong>Slapukai</strong><br>Svetainės veikimui naudojame tik būtinus įrašus. Analitikos ir reklamos slapukai (Google, Meta) veiks tik jums sutikus. <a href="#privatumo-politika" class="skpp-link">Privatumo politika</a></p>'
+      +'<div class="skck-btns"><button type="button" data-ok="0">Atmesti</button><button type="button" data-ok="1">Sutinku</button></div>';
+    bar.addEventListener('click',function(e){var b=e.target.closest('button[data-ok]');if(b)choose(b.getAttribute('data-ok')==='1');});
+    document.body.appendChild(bar);
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a.skck-link');
+    if(!a) return; e.preventDefault(); e.stopPropagation(); show();
+  },true);
+  function start(){var v=read(); if(!v) show(); else if(v.ok) load();}
+  if(document.readyState==='complete') setTimeout(start,800);
+  else window.addEventListener('load',function(){setTimeout(start,800);});
+})();
+
 /* SKP-PRIVATUMAS v1 */
 (function(){
   var HASH='#privatumo-politika';
@@ -233,7 +286,7 @@
     +'<h3>4. Saugojimo terminas</h3><p>Užklausų duomenis saugome 12 mėnesių nuo paskutinio susirašymo. Sudarius sutartį, su ja susijusius duomenis saugome tiek, kiek reikalauja teisės aktai. Rinkodaros tikslu duomenis naudojame, kol atšaukiate sutikimą.</p>'
     +'<h3>5. Duomenų gavėjai</h3><ul><li>Svetainės ir formos paslaugų teikėjas Hostinger.</li><li>GitHub, iš kurio įkeliami dalis svetainės failų ir nuotraukų.</li><li>Reklamos paslaugų teikėjai: Meta Platforms Ireland Ltd. (Facebook ir Instagram) bei Google Ireland Ltd. (Google Ads), tik gavus jūsų sutikimą.</li><li>Valstybės institucijos, kai to reikalauja įstatymai.</li></ul><p>Kai kurie teikėjai gali tvarkyti duomenis už Europos ekonominės erdvės ribų. Tokiu atveju taikomos BDAR numatytos apsaugos priemonės.</p>'
     +'<h3>6. Jūsų teisės</h3><p>Galite prašyti susipažinti su savo duomenimis, juos ištaisyti ar ištrinti, apriboti jų tvarkymą, perkelti duomenis, nesutikti su tvarkymu ir bet kada atšaukti sutikimą. Rašykite <a href="mailto:info@skarstage.lt">info@skarstage.lt</a>, atsakysime per vieną mėnesį. Taip pat galite pateikti skundą Valstybinei duomenų apsaugos inspekcijai (<a href="https://vdai.lrv.lt" target="_blank" rel="noopener">vdai.lrv.lt</a>).</p>'
-    +'<h3>7. Slapukai</h3><p>Šiuo metu svetainėje nenaudojame analitikos ar reklamos slapukų. Jei tai pasikeis, atnaujinsime šią politiką ir prašysime jūsų sutikimo.</p>';
+    +'<h3>7. Slapukai</h3><p>Šiuo metu svetainėje nenaudojame analitikos ar reklamos slapukų. Jūsų pasirinkimą slapukų juostoje išsaugome naršyklės vietinėje atmintyje, kad neklaustume kiekvieną kartą.</p><p>Jei įjungsime analitikos ar reklamos įrankius (Google, Meta), jie veiks tik jums sutikus, o šią politiką atnaujinsime. Pasirinkimą bet kada galite pakeisti puslapio apačioje paspaudę „Slapukų nustatymai“ arba ištrynę naršyklės duomenis.</p>';
 
   var box=null, lastFocus=null, prevOverflow='';
   function close(){
@@ -266,6 +319,10 @@
     for(var i=ps.length-1;i>=0;i--){
       if(/Visos teisės saugomos/.test(ps[i].textContent)){
         if(!ps[i].querySelector('.skpp-link')){ ps[i].appendChild(document.createTextNode(' · ')); ps[i].appendChild(link()); }
+        if(!ps[i].querySelector('.skck-link')){
+          var s=document.createElement('a'); s.href='#slapukai'; s.className='skck-link'; s.textContent='Slapukų nustatymai';
+          ps[i].appendChild(document.createTextNode(' · ')); ps[i].appendChild(s);
+        }
         break;
       }
     }
