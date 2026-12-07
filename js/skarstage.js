@@ -222,3 +222,69 @@
   window.addEventListener("popstate",reassert);
   document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("header a");if(a)reassert();},true);
 })();
+
+/* SKP-PRIVATUMAS v1 */
+(function(){
+  var HASH='#privatumo-politika';
+  var HTML='<h2 id="skpp-title">Privatumo politika</h2><p class="skpp-date">Atnaujinta: 2026-12-07</p>'
+    +'<h3>1. Duomenų valdytojas</h3><p>UAB Skarstage, įmonės kodas 307139660, Saulės g. 3-2, Karmėlava.<br>El. paštas: <a href="mailto:info@skarstage.lt">info@skarstage.lt</a>, tel. <a href="tel:+37064010862">+370 640 10862</a>.</p>'
+    +'<h3>2. Kokius duomenis renkame</h3><ul><li>Užklausos formoje pateiktus duomenis: vardą ir pavardę, telefono numerį, el. pašto adresą, informaciją apie renginį.</li><li>Duomenis, kuriuos pateikiate susisiekdami el. paštu ar telefonu.</li><li>Techninius duomenis (pvz., IP adresą, naršyklės tipą), kurie automatiškai perduodami įkeliant svetainę.</li></ul>'
+    +'<h3>3. Tikslai ir teisinis pagrindas</h3><ul><li>Atsakyti į užklausą ir parengti pasiūlymą: veiksmai jūsų prašymu prieš sudarant sutartį (BDAR 6 str. 1 d. b p.).</li><li>Sutarties vykdymas ir apskaita: sutartis ir teisinė prievolė (b ir c p.).</li><li>Svetainės veikimas ir saugumas: teisėtas interesas (f p.).</li><li>Reklama ir rinkodara: tik gavus jūsų sutikimą (a p.).</li></ul>'
+    +'<h3>4. Saugojimo terminas</h3><p>Užklausų duomenis saugome 12 mėnesių nuo paskutinio susirašymo. Sudarius sutartį, su ja susijusius duomenis saugome tiek, kiek reikalauja teisės aktai. Rinkodaros tikslu duomenis naudojame, kol atšaukiate sutikimą.</p>'
+    +'<h3>5. Duomenų gavėjai</h3><ul><li>Svetainės ir formos paslaugų teikėjas Hostinger.</li><li>GitHub, iš kurio įkeliami dalis svetainės failų ir nuotraukų.</li><li>Reklamos paslaugų teikėjai: Meta Platforms Ireland Ltd. (Facebook ir Instagram) bei Google Ireland Ltd. (Google Ads), tik gavus jūsų sutikimą.</li><li>Valstybės institucijos, kai to reikalauja įstatymai.</li></ul><p>Kai kurie teikėjai gali tvarkyti duomenis už Europos ekonominės erdvės ribų. Tokiu atveju taikomos BDAR numatytos apsaugos priemonės.</p>'
+    +'<h3>6. Jūsų teisės</h3><p>Galite prašyti susipažinti su savo duomenimis, juos ištaisyti ar ištrinti, apriboti jų tvarkymą, perkelti duomenis, nesutikti su tvarkymu ir bet kada atšaukti sutikimą. Rašykite <a href="mailto:info@skarstage.lt">info@skarstage.lt</a>, atsakysime per vieną mėnesį. Taip pat galite pateikti skundą Valstybinei duomenų apsaugos inspekcijai (<a href="https://vdai.lrv.lt" target="_blank" rel="noopener">vdai.lrv.lt</a>).</p>'
+    +'<h3>7. Slapukai</h3><p>Šiuo metu svetainėje nenaudojame analitikos ar reklamos slapukų. Jei tai pasikeis, atnaujinsime šią politiką ir prašysime jūsų sutikimo.</p>';
+
+  var box=null, lastFocus=null, prevOverflow='';
+  function close(){
+    if(!box||!box.parentNode) return;
+    box.parentNode.removeChild(box);
+    document.documentElement.style.overflow=prevOverflow;
+    if(location.hash===HASH) history.replaceState(history.state,'',location.pathname+location.search);
+    if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
+  }
+  function open(){
+    if(box&&box.parentNode) return;
+    lastFocus=document.activeElement;
+    box=document.createElement('div'); box.id='skpp';
+    box.innerHTML='<div class="skpp-win" role="dialog" aria-modal="true" aria-labelledby="skpp-title"><button type="button" class="skpp-x" aria-label="Uždaryti">&times;</button><div class="skpp-body" tabindex="0">'+HTML+'</div></div>';
+    box.addEventListener('click',function(e){ if(e.target===box||e.target.closest('.skpp-x')) close(); });
+    document.body.appendChild(box);
+    prevOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';
+    box.querySelector('.skpp-x').focus({preventScroll:true});
+  }
+  function link(){var a=document.createElement('a');a.href=HASH;a.className='skpp-link';a.textContent='Privatumo politika';return a;}
+  function ensure(){
+    var form=document.querySelector('#uzklausa form');
+    if(form&&!form.querySelector('.skpp-note')){
+      var n=document.createElement('p'); n.className='skpp-note';
+      n.appendChild(document.createTextNode('Kaip tvarkome jūsų duomenis: '));
+      n.appendChild(link()); form.appendChild(n);
+    }
+    var ps=document.querySelectorAll('.page__blocks p');
+    for(var i=ps.length-1;i>=0;i--){
+      if(/Visos teisės saugomos/.test(ps[i].textContent)){
+        if(!ps[i].querySelector('.skpp-link')){ ps[i].appendChild(document.createTextNode(' · ')); ps[i].appendChild(link()); }
+        break;
+      }
+    }
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a.skpp-link');
+    if(!a) return; e.preventDefault(); e.stopPropagation(); open();
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  window.addEventListener('hashchange',function(){ if(location.hash===HASH) open(); });
+
+  var t;
+  function later(){clearTimeout(t);t=setTimeout(ensure,300);}
+  function start(){
+    ensure();
+    if(location.hash===HASH) open();
+    new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+  }
+  /* po puslapio uzkrovimo, kad netrukdytume Builder hidratacijai */
+  if(document.readyState==='complete') setTimeout(start,600);
+  else window.addEventListener('load',function(){setTimeout(start,600);});
+})();
