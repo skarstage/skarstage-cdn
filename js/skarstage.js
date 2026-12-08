@@ -761,3 +761,107 @@
     if(c==='F12'||tools||source) e.preventDefault();
   },true);
 })();
+
+/* SKP-KALEDOS v1 */
+/* Kaledine nuotaika: snaiges, girlianda, praskrendantis Kaledu Senelis.
+   Rodoma tik nuo gruodzio 1 d. iki sausio 6 d. Lankytojas gali isjungti. */
+(function(){
+  var now=new Date(), m=now.getMonth(), d=now.getDate();
+  if(!(m===11||(m===0&&d<=6))) return;
+  var KEY='sk-kaledos-off';
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root=null, cv=null, ctx=null, flakes=[], frame=0, last=0, santaT=0, W=0, H=0;
+  function off(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
+  function remember(v){try{localStorage.setItem(KEY,v?'1':'0');}catch(e){}}
+
+  function deer(x,nose){
+    return '<g transform="translate('+x+',0)">'
+      +'<g stroke="#a8713f" stroke-width="4" stroke-linecap="round" fill="none"><path d="M12 56L2 72M20 58L18 76M40 58L46 74M46 54L60 66"/></g>'
+      +'<ellipse cx="29" cy="50" rx="22" ry="11" fill="#b98048"/>'
+      +'<path d="M43 46L52 28" stroke="#b98048" stroke-width="9" stroke-linecap="round"/>'
+      +'<ellipse cx="57" cy="27" rx="10" ry="7" fill="#b98048"/>'
+      +'<path d="M52 21C48 10 42 10 40 4M48 13L40 13M55 20C56 10 62 9 62 2M57 12L65 10" stroke="#e8d3ae" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+      +'<path d="M7 47L1 43" stroke="#f3e7d3" stroke-width="4" stroke-linecap="round"/>'
+      +'<circle cx="58" cy="25" r="1.6" fill="#1b1b1b"/>'
+      +'<circle cx="67" cy="29" r="'+(nose?3.6:2.2)+'" fill="'+(nose?'#ff3b21':'#3a261a')+'"/></g>';
+  }
+  var SANTA='<svg viewBox="0 0 330 96" aria-hidden="true">'
+    +'<path d="M92 56Q170 66 205 48Q240 62 285 48" stroke="#f4c95d" stroke-width="1.6" fill="none"/>'
+    /* maisas */
+    +'<path d="M14 58Q4 34 24 28L30 34L38 28Q52 40 44 58Z" fill="#2f7d4a"/>'
+    /* senelis */
+    +'<ellipse cx="62" cy="48" rx="17" ry="18" fill="#d62c1a"/>'
+    +'<circle cx="66" cy="27" r="10" fill="#f2c4a0"/>'
+    +'<path d="M56 29Q58 48 68 46Q80 42 77 29Q70 36 66 32Q62 36 56 29Z" fill="#fff"/>'
+    +'<path d="M55 22Q60 4 78 20Z" fill="#d62c1a"/><path d="M55 22Q66 17 78 21" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>'
+    +'<circle cx="52" cy="13" r="4.5" fill="#fff"/><path d="M58 14L52 13" stroke="#d62c1a" stroke-width="4" stroke-linecap="round"/>'
+    +'<circle cx="70" cy="26" r="1.5" fill="#1b1b1b"/>'
+    +'<path d="M70 46L92 55" stroke="#d62c1a" stroke-width="8" stroke-linecap="round"/><circle cx="92" cy="55" r="4.5" fill="#1f1f1f"/>'
+    /* roges */
+    +'<path d="M10 50Q20 56 40 54Q70 54 84 62Q96 58 100 48Q108 74 80 76L26 76Q10 72 10 50Z" fill="#b71f10" stroke="#f4c95d" stroke-width="2"/>'
+    +'<path d="M30 76L26 86M76 76L80 86M8 86L96 86Q110 86 108 74" stroke="#f4c95d" stroke-width="3.4" stroke-linecap="round" fill="none"/>'
+    +deer(150,false)+deer(232,true)
+    +'</svg>';
+
+  function size(){
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    W=window.innerWidth; H=window.innerHeight;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.min(90,Math.round(W/15));
+    flakes=[];
+    for(var i=0;i<n;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.35+Math.random()*.8,p:Math.random()*6.3,a:.45+Math.random()*.45});
+  }
+  function snow(t){
+    var k=Math.min(3,(t-(last||t))/16.7); last=t;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff';
+    flakes.forEach(function(f){
+      f.y+=f.v*k; f.p+=.012*k; f.x+=Math.sin(f.p)*.4*k;
+      if(f.y>H+5){f.y=-5; f.x=Math.random()*W;}
+      ctx.globalAlpha=f.a; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.3); ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    frame=requestAnimationFrame(snow);
+  }
+  /* senelis praskrenda kas ~40 s */
+  function fly(){
+    if(!root) return;
+    var s=document.createElement('div'); s.className='skx-santa';
+    s.innerHTML='<span>Linksmų švenčių!</span>'+SANTA;
+    s.addEventListener('animationend',function(e){ if(e.target===s&&s.parentNode) s.parentNode.removeChild(s); });
+    root.appendChild(s);
+    santaT=setTimeout(fly,40000);
+  }
+  function start(){
+    if(root) return;
+    root=document.createElement('div'); root.id='skx'; root.setAttribute('aria-hidden','true');
+    var bulbs='', n=Math.ceil(window.innerWidth/44)+1, i;
+    for(i=0;i<n;i++) bulbs+='<i></i>';
+    root.innerHTML='<div class="skx-lights">'+bulbs+'</div>';
+    document.body.appendChild(root);
+    if(!reduced){
+      cv=document.createElement('canvas'); cv.className='skx-snow'; root.appendChild(cv); ctx=cv.getContext('2d');
+      size(); last=0; frame=requestAnimationFrame(snow);
+      window.addEventListener('resize',size);
+      santaT=setTimeout(fly,3500);
+    }
+  }
+  function stop(){
+    cancelAnimationFrame(frame); clearTimeout(santaT);
+    window.removeEventListener('resize',size);
+    if(root&&root.parentNode) root.parentNode.removeChild(root);
+    root=null;
+  }
+  function button(){
+    if(document.getElementById('skx-btn')) return;
+    var b=document.createElement('button'); b.id='skx-btn'; b.type='button'; b.textContent='🎄';
+    function label(){
+      var on=!off(), text=on?'Išjungti kalėdinius papuošimus':'Įjungti kalėdinius papuošimus';
+      b.setAttribute('aria-label',text); b.title=text; b.setAttribute('aria-pressed',on?'true':'false');
+    }
+    b.addEventListener('click',function(){ var wasOff=off(); remember(!wasOff); if(wasOff) start(); else stop(); label(); });
+    label(); document.body.appendChild(b);
+  }
+  /* po 1,5 s, kad netrukdytu puslapio uzkrovimui (Builder hydration) */
+  function init(){ setTimeout(function(){ button(); if(!off()) start(); },1500); }
+  if(document.readyState==='complete') init(); else window.addEventListener('load',init);
+})();
