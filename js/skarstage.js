@@ -412,6 +412,7 @@
     }
     /* stovai su rozetemis kas 0,5 m */
     for(i=0;i<=NX;i++) for(j=0;j<=2;j++){
+      if(i>0&&i<NX&&j===1) continue; /* viduryje stulpu nera */
       var x=i*2, y=j*2, top=roof(y);
       tube([x,y,z0],[x,y,top],2.4,STEEL);
       for(k=1;z0+k*.5<top-.05;k++) line([x-.06,y,z0+k*.5],[x+.06,y,z0+k*.5],2.6,'#d5d8dd');
