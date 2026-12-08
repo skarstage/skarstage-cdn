@@ -400,14 +400,11 @@
       if(i<NX) tube([i*2,j*2,z0],[i*2+2,j*2,z0],1.8,DIAG,2);
       if(j<2) tube([i*2,j*2,z0],[i*2,j*2+2,z0],1.8,DIAG,2);
     }
-    /* pakylos karkasas kaip scenoje: apatinis rysys ir istrizi spyriai per perimetra */
-    function brace(a,b,n){line([a[0],a[1],n%2?z0:.08],[b[0],b[1],n%2?.08:z0],1.4,'#6d727b',2);}
+    /* pakylos apatinis horizontalus rysys (be istrizainiu) */
     for(i=0;i<=NX;i++) for(j=0;j<=2;j++){
       if(i<NX) tube([i*2,j*2,.08],[i*2+2,j*2,.08],1.6,DIAG,2);
       if(j<2) tube([i*2,j*2,.08],[i*2,j*2+2,.08],1.6,DIAG,2);
     }
-    for(i=0;i<NX;i++){brace([i*2,0],[i*2+2,0],i); brace([i*2,D],[i*2+2,D],i);}
-    for(j=0;j<2;j++){brace([0,j*2],[0,j*2+2],j); brace([len,j*2],[len,j*2+2],j);}
     /* pakylos - tokios pat kaip scenose: 2 x 1 m, tos pacios spalvos */
     for(i=0;i<NX;i++) for(k=0;k<D;k++){
       var a=i*2, zf=PH;
