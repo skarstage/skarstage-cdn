@@ -646,3 +646,20 @@
   if(document.readyState==='complete') setTimeout(start,600);
   else window.addEventListener('load',function(){setTimeout(start,600);});
 })();
+
+/* SKP-SKAMBUTIS v1 */
+/* Mygtukas "Teirautis telefonu" salia virsutinio "Gauti pasiulyma" */
+(function(){
+  var TEL='+37064010862';
+  function add(){
+    var a=document.querySelector('#ai-RfWFZS a.grid-button[href$="#uzklausa"]'); if(!a) return;
+    var w=a.parentElement; if(w.querySelector('.sk-call')) return;
+    w.classList.add('sk-call-wrap');
+    var c=document.createElement('a'); c.className='sk-call'; c.href='tel:'+TEL;
+    c.setAttribute('aria-label','Teirautis telefonu +370 640 10862');
+    c.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Teirautis telefonu</span>';
+    w.appendChild(c);
+  }
+  var t; new MutationObserver(function(){clearTimeout(t); t=setTimeout(add,200);}).observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(add,600);
+})();
