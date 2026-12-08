@@ -400,10 +400,10 @@
       if(i<NX) tube([i*2,j*2,z0],[i*2+2,j*2,z0],1.8,DIAG,2);
       if(j<2) tube([i*2,j*2,z0],[i*2,j*2+2,z0],1.8,DIAG,2);
     }
-    /* grindys */
-    for(i=0;i<NX;i++) for(k=0;k<6;k++){
-      var a=i*2, b=k*D/6, c=(k+1)*D/6, zf=z0+.07;
-      items.push({p:[[a,b,zf],[a+2,b,zf],[a+2,c,zf],[a,c,zf]],f:(i+k)%2?'#6a4838':'#735041',c:'#2f2019',w:.9,solid:true,layer:1});
+    /* pakylos - tokios pat kaip scenose: 2 x 1 m, tos pacios spalvos */
+    for(i=0;i<NX;i++) for(k=0;k<D;k++){
+      var a=i*2, zf=z0+.07;
+      items.push({p:[[a,k,zf],[a+2,k,zf],[a+2,k+1,zf],[a,k+1,zf]],f:(i+k)%2?'#4a4d54':'#53565e',c:'#2a2c31',w:.8,layer:1});
     }
     /* stovai su rozetemis kas 0,5 m */
     for(i=0;i<=NX;i++) for(j=0;j<=2;j++){
