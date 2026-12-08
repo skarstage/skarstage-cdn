@@ -761,3 +761,79 @@
     if(c==='F12'||tools||source) e.preventDefault();
   },true);
 })();
+
+/* SKP-FONAS v1 */
+/* Fono nuotraukos keiciasi kas 8 s, kartu keiciasi akcento spalva (mygtukai, antrastes, zenkliukai).
+   Norint prideti nuotrauka - nauja eilute SLIDES. f:'' - originali svetaines nuotrauka. */
+(function(){
+  var CDN='https://skarstage.github.io/skarstage-cdn/img/';
+  var SLIDES=[
+    {f:'',        c:'#E5371F', d:'#C42C17', rgb:'229,55,31'},
+    {f:'as-3.jpg',c:'#2563EB', d:'#1D4ED8', rgb:'37,99,235'},
+    {f:'mk-3.jpg',c:'#0E7C8B', d:'#0A6370', rgb:'14,124,139'},
+    {f:'as-4.jpg',c:'#7C3AED', d:'#6D28D9', rgb:'124,58,237'},
+    {f:'as-2.jpg',c:'#B45309', d:'#92400E', rgb:'180,83,9'}
+  ];
+  var BLOCKS=['ai-RfWFZS','ai-HeKbwb'];
+  var EVERY=8000, FADE=1600, i=0, busy=false;
+  var root=document.documentElement;
+
+  function boxes(){
+    return BLOCKS.map(function(id){return document.querySelector('#'+id+' .block-background');})
+      .filter(function(b){return b&&b.querySelector('img.block-background__image:not(.sk-bgx)');});
+  }
+  function color(s){
+    root.style.setProperty('--sk-red',s.c); root.style.setProperty('--sk-red-d',s.d); root.style.setProperty('--sk-rgb',s.rgb);
+  }
+  /* nuotraukos sluoksnis - originalaus img kopija, kad galiotu tas pats isdestymas ir efektai */
+  function layer(box,file){
+    var x=box.querySelector('img.sk-bgx[data-skf="'+file+'"]'); if(x) return x;
+    var orig=box.querySelector('img.block-background__image:not(.sk-bgx)');
+    x=orig.cloneNode(false);
+    ['srcset','sizes','data-qa','loading'].forEach(function(a){x.removeAttribute(a);});
+    x.classList.add('sk-bgx'); x.setAttribute('data-skf',file); x.setAttribute('alt',''); x.setAttribute('aria-hidden','true');
+    x.src=CDN+file;
+    var overlay=box.querySelector('.block-background__overlay');
+    box.insertBefore(x,overlay);
+    return x;
+  }
+  function ready(img,done){
+    if(img.complete) return done(img.naturalWidth>0);
+    img.addEventListener('load',function(){done(true);},{once:true});
+    img.addEventListener('error',function(){done(false);},{once:true});
+  }
+  function show(n){
+    var list=boxes(), s=SLIDES[n], left=list.length;
+    if(!left) return;
+    busy=true;
+    function swap(){
+      list.forEach(function(box){
+        var old=[].slice.call(box.querySelectorAll('img.sk-bgx.sk-on'));
+        if(s.f){
+          var x=layer(box,s.f);
+          /* naujas sluoksnis virsuje, senas lieka po juo, kol baigsis perejimas */
+          box.insertBefore(x,box.querySelector('.block-background__overlay'));
+          void x.offsetWidth; x.classList.add('sk-on');
+          setTimeout(function(){old.forEach(function(o){if(o!==x) o.classList.remove('sk-on');});},FADE+100);
+        } else {
+          old.forEach(function(o){o.classList.remove('sk-on');});
+        }
+      });
+      color(s); i=n; busy=false;
+    }
+    if(!s.f) return swap();
+    var failed=false;
+    list.forEach(function(box){
+      ready(layer(box,s.f),function(ok){
+        if(!ok) failed=true;
+        if(--left) return;
+        if(failed){ i=n; busy=false; } else swap();
+      });
+    });
+  }
+  setInterval(function(){
+    if(document.hidden||busy) return;
+    if(!boxes().length){ if(i){i=0; color(SLIDES[0]);} return; }
+    show((i+1)%SLIDES.length);
+  },EVERY);
+})();
