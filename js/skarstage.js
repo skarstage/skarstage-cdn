@@ -227,9 +227,9 @@
 (function(){
   /* matmenys, m */
   var PW=12, PD=10, PH=1.6, SW=12.5, SD=10.5, COL=10, ZT=9.1, RISE=2, TH=0.45;
-  var model=null;
+  var WING=3.5, models={}, model=null, wings=false;
 
-  function build(){
+  function build(wg){
     var items=[], labels=[], H=TH/2;
     function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
     function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
@@ -293,6 +293,17 @@
 
     tower(0,0); tower(SW,0); tower(0,SD); tower(SW,SD);
 
+    /* wing'ai: po viena priekine kolona is abieju sonu, sujungta 3,5 m ferma */
+    if(wg){
+      tower(-WING,0); tower(SW+WING,0);
+      [[-WING,0],[SW,SW+WING]].forEach(function(s){
+        truss([s[0]+H,-H,ZT],[s[1]-H,-H,ZT],[0,TH,0],[0,0,TH]);
+        line([s[0],0,COL+.8],[s[1],0,COL+.8],1,'#ffffff');
+        [s[0],s[1]].forEach(function(x){line([x,0,COL+.55],[x,0,COL+1.05],1,'#ffffff');});
+        labels.push({p:[(s[0]+s[1])/2,0,COL+.8],t:'3,5 m'});
+      });
+    }
+
     /* temples */
     function cable(a,b){for(var k=0;k<8;k++) line(lerp(a,b,k/8),lerp(a,b,(k+1)/8),.9,'#e5371f');}
     cable([0,SD,ZT],[SW,SD,.3]); cable([SW,SD,ZT],[0,SD,.3]);
@@ -318,8 +329,9 @@
     /* skaiciai skirtingose linijos vietose, kad siaurame ekrane nepersidengtu */
     dim([x0,-1.9,0],[x1,-1.9,0],'12 m',[0,.25,0],.3);
     dim([0,-3.4,0],[SW,-3.4,0],'12,5 m',[0,.25,0],.72);
-    dim([SW+1.9,y0,0],[SW+1.9,y1,0],'10 m',[.25,0,0],.28);
-    dim([SW+3.4,0,0],[SW+3.4,SD,0],'10,5 m',[.25,0,0],.74);
+    var off=wg?WING:0;
+    dim([SW+off+1.9,y0,0],[SW+off+1.9,y1,0],'10 m',[.25,0,0],.28);
+    dim([SW+off+3.4,0,0],[SW+off+3.4,SD,0],'10,5 m',[.25,0,0],.74);
     dim([SW+1.6,SD,0],[SW+1.6,SD,COL],'10 m',[.25,0,0]);
     dim([-1.6,0,0],[-1.6,0,PH],'1,6 m',[.25,0,0]);
     return {items:items,labels:labels};
@@ -341,7 +353,7 @@
     if(!W||!H) return;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/(W<500?21.5:23),H/18.5)*zoom;
+    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/((W<500?21.5:23)+(wings?5:0)),H/18.5)*zoom;
     function pr(p){
       var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-5.4, X=x*ca-y*sa, Y=x*sa+y*ca;
       return [W/2+X*k, H*.47-(z*ce+Y*se)*k, Y*ce-z*se];
@@ -396,13 +408,20 @@
     if(!m) return; e.preventDefault(); stop(); az+=m[0]; el+=m[1]; clamp(); request();
   }
   function leaveSoon(){ clearTimeout(closeT); closeT=setTimeout(function(){ if(!Object.keys(pointers).length) close(); },300); }
+  function useModel(){ var key=wings?'w':'n'; model=models[key]||(models[key]=build(wings)); }
+  function setWings(on){
+    wings=on; useModel();
+    box.querySelector('.sk360-wings').setAttribute('aria-pressed',on?'true':'false');
+    box.querySelector('.sk360-extra').textContent=on?" \u00b7 wing'ai po 3,5 m":'';
+    request();
+  }
   function open(tile){
     clearTimeout(closeT);
     if(box) return;
-    tileEl=tile; model=model||build(); reset(); auto=!reduced; last=0; startY=window.scrollY;
+    tileEl=tile; wings=false; useModel(); reset(); auto=!reduced; last=0; startY=window.scrollY;
     box=document.createElement('div'); box.id='sk360';
     box.setAttribute('role','dialog'); box.setAttribute('aria-label','Scena 12 x 10 m, sukama schema');
-    box.innerHTML='<div class="sk360-head"><strong>Scena 12 × 10 m</strong><span>Konstrukcija 12,5 × 10,5 m · kolonos 10 m · pakyla 1,6 m</span></div>'
+    box.innerHTML='<div class="sk360-head"><div class="sk360-title"><strong>Scena 12 × 10 m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija 12,5 × 10,5 m · kolonos 10 m · pakyla 1,6 m<span class="sk360-extra"></span></span></div>'
       +'<button type="button" class="sk360-x" aria-label="Uždaryti">&times;</button>'
       +'<canvas></canvas>'
       +'<div class="sk360-foot"><span>Judinkite pelę ar braukite pirštu, kad pasuktumėte</span><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div>';
@@ -413,6 +432,7 @@
     box.addEventListener('pointerleave',function(e){ mouse=null; if(e.pointerType==='mouse') leaveSoon(); });
     box.addEventListener('click',function(e){
       if(e.target.closest('.sk360-x')) return close();
+      if(e.target.closest('.sk360-wings')) return setWings(!wings);
       if(e.target.closest('.sk360-cta')){
         e.preventDefault(); close();
         var f=document.getElementById('uzklausa'); if(f) f.scrollIntoView({behavior:'smooth'});
