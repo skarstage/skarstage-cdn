@@ -177,3 +177,5 @@ a.skpp-link{color:inherit!important;text-decoration:underline!important;cursor:p
 a.grid-button--primary,button.grid-button--primary,.layout-element__component--GridForm button.grid-button{background-color:var(--sk-red)!important;border-color:var(--sk-red)!important}
 a.grid-button--primary:hover,button.grid-button--primary:hover,.layout-element__component--GridForm button.grid-button:hover{background-color:var(--sk-red-d)!important;box-shadow:0 0 0 4px rgba(var(--sk-rgb),.22),0 10px 30px rgba(var(--sk-rgb),.45)!important}
 @media (prefers-reduced-motion:reduce){:root,.block-background img.sk-bgx{transition:none}}
+/* sviesi nuotrauka patamsinama, kad baltas logotipas ir tekstas liktu ryskus */
+#ai-RfWFZS .block-background img.sk-bgx[data-skf="agro-3.jpg"]{filter:blur(3px) brightness(.6)}

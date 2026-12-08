@@ -768,11 +768,11 @@
 (function(){
   var CDN='https://skarstage.github.io/skarstage-cdn/img/';
   var SLIDES=[
-    {f:'',        c:'#E5371F', d:'#C42C17', rgb:'229,55,31'},
-    {f:'as-3.jpg',c:'#2563EB', d:'#1D4ED8', rgb:'37,99,235'},
-    {f:'mk-3.jpg',c:'#0E7C8B', d:'#0A6370', rgb:'14,124,139'},
-    {f:'as-4.jpg',c:'#7C3AED', d:'#6D28D9', rgb:'124,58,237'},
-    {f:'as-2.jpg',c:'#B45309', d:'#92400E', rgb:'180,83,9'}
+    /* kiekvienas projektas tik po karta; '' - originali (Martyno Kavaliausko sou) */
+    {f:'',            c:'#E5371F', d:'#C42C17', rgb:'229,55,31'},
+    {f:'adrina-4.jpg',c:'#BE185D', d:'#9D174D', rgb:'190,24,93'},
+    {f:'agro-3.jpg',  c:'#15803D', d:'#166534', rgb:'21,128,61'},
+    {f:'ewa-2.jpg',   c:'#B45309', d:'#92400E', rgb:'180,83,9'}
   ];
   var BLOCKS=['ai-RfWFZS','ai-HeKbwb'];
   var EVERY=8000, FADE=1600, i=0, busy=false;
