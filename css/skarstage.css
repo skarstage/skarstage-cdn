@@ -163,3 +163,7 @@ a.skpp-link{color:inherit!important;text-decoration:underline!important;cursor:p
   #ai-RfWFZS .sk-call-wrap{left:0}
   .sk-call-wrap .sk-call{top:calc(100% + 12px);left:50%;transform:translateX(-50%)}
 }
+/* SKP-FOH v1 */
+#sk-sizes .sk-size.sk-foh{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
+#sk-sizes .sk-foh .sk-size-dim{margin:0;font-size:28px;white-space:normal}
+@media (max-width:767px){#sk-sizes .sk-foh .sk-size-dim{font-size:21px;padding-right:48px}}

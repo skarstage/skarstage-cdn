@@ -70,6 +70,7 @@
       var sec=document.createElement('div'); sec.id='sk-sizes'; sec.setAttribute('role','region'); sec.className='sk-sizes';
       var html='<div class="sk-wrap"><p class="sk-eyebrow sk-reveal">'+CONFIG.sizesEyebrow+'</p><h2 class="sk-h2 sk-reveal">'+CONFIG.sizesTitle+'</h2><p class="sk-lead sk-reveal">'+CONFIG.sizesLead+'</p><div class="sk-grid">';
       CONFIG.sizes.forEach(function(s){ html+='<div class="sk-size sk-reveal"><p class="sk-size-dim">'+s[0]+'\u00d7'+s[1]+'<small>m</small></p><p class="sk-size-area"><b data-sk-count="'+(s[0]*s[1])+'">0</b> m\u00b2 scenos ploto</p></div>'; });
+      html+='<div class="sk-size sk-foh sk-reveal"><p class="sk-size-dim">Operatorin\u0117 - FOH</p><p class="sk-size-area">4\u00d74 ir 6\u00d74 m</p></div>';
       html+='</div><div class="sk-cta-row sk-reveal"><p class="sk-systems">Dirbame su'+CONFIG.systems.map(function(x){return ' <b>'+x+'</b>';}).join(' \u00b7')+'</p><a class="sk-btn" href="'+CONFIG.ctaHref+'">'+CONFIG.ctaText+'</a></div></div>';
       sec.innerHTML=html; hero.insertAdjacentElement('afterend',sec);
       [].forEach.call(sec.querySelectorAll('.sk-reveal,[data-sk-count]'),watch);
@@ -234,10 +235,12 @@
     '12×10':{pw:12, pd:10, ph:1.6, sw:12.5, sd:10.5, col:10, wing:3.5, rise:2},
     '10×8': {pw:10, pd:8,  ph:1.6, sw:10.5, sd:8.5,  col:10, wing:3.5, rise:1.68},
     '8×6':  {pw:8,  pd:6,  ph:1.2, sw:8.5,  sd:6.5,  col:9,  wing:3,   rise:1.36},
-    '6×4':  {pw:6,  pd:4,  ph:1,   sw:6.5,  sd:4.5,  col:7,  wing:3,   drop:1}
+    '6×4':  {pw:6,  pd:4,  ph:1,   sw:6.5,  sd:4.5,  col:7,  wing:3,   drop:1},
+    'FOH4': {foh:4},
+    'FOH6': {foh:6}
   };
-  var PW, PD, PH, SW, SD, COL, ZT, ZB, WING, RISE, MONO, size='';
-  function setSize(key){ var s=SIZES[key]; size=key; PW=s.pw; PD=s.pd; PH=s.ph; SW=s.sw; SD=s.sd; COL=s.col; ZT=s.col-.9; MONO=!!s.drop; ZB=ZT-(s.drop||0); WING=s.wing; RISE=s.rise||0; }
+  var PW, PD, PH, SW, SD, COL, ZT, ZB, WING, RISE, MONO, FOH=0, size='';
+  function setSize(key){ var s=SIZES[key]; size=key; FOH=s.foh||0; if(FOH){SW=FOH; SD=4; COL=3.2; return;} PW=s.pw; PD=s.pd; PH=s.ph; SW=s.sw; SD=s.sd; COL=s.col; ZT=s.col-.9; MONO=!!s.drop; ZB=ZT-(s.drop||0); WING=s.wing; RISE=s.rise||0; }
   function num(n){return String(n).replace('.',',');}
   var models={}, model=null, wings=false;
 
@@ -378,10 +381,74 @@
     return {items:items,labels:labels};
   }
 
+  /* Operatorine (FOH): Layher karkasas len x 4 m, vienslaitis stogas.
+     y=0 - zemesnioji puse, y=4 - aukstesnioji. Aukstciai ir spyriai pagal uzsakovo breziini. */
+  function buildFOH(len){
+    var items=[], labels=[], z0=.2, D=4, NX=len/2, i, j, k, STEEL='#b9bdc4', DIAG='#979da7';
+    function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+    /* layer: didesnis skaicius piesiamas anksciau (apacia po grindimis) */
+    function line(a,b,w,c,layer){items.push({p:[a,b],w:w,c:c,layer:layer||0});}
+    function tube(a,b,w,c,layer){var n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.7)); for(var s=0;s<n;s++) line(lerp(a,b,s/n),lerp(a,b,(s+1)/n),w,c,layer);}
+    function roof(y){return z0+2.5+.5*y/D;}
+    function ledX(i,y,h){tube([i*2,y,z0+h],[i*2+2,y,z0+h],1.8,STEEL);}
+    function ledY(x,j,h){tube([x,j*2,z0+h],[x,j*2+2,z0+h],1.8,STEEL);}
+
+    /* atramines kojeles ir apatiniai rysiai */
+    for(i=0;i<=NX;i++) for(j=0;j<=2;j++){
+      line([i*2,j*2,0],[i*2,j*2,z0],2.6,STEEL,2);
+      line([i*2-.12,j*2,0],[i*2+.12,j*2,0],3,STEEL,2);
+      if(i<NX) tube([i*2,j*2,z0],[i*2+2,j*2,z0],1.8,DIAG,2);
+      if(j<2) tube([i*2,j*2,z0],[i*2,j*2+2,z0],1.8,DIAG,2);
+    }
+    /* grindys */
+    for(i=0;i<NX;i++) for(k=0;k<6;k++){
+      var a=i*2, b=k*D/6, c=(k+1)*D/6, zf=z0+.07;
+      items.push({p:[[a,b,zf],[a+2,b,zf],[a+2,c,zf],[a,c,zf]],f:(i+k)%2?'#6a4838':'#735041',c:'#2f2019',w:.9,solid:true,layer:1});
+    }
+    /* stovai su rozetemis kas 0,5 m */
+    for(i=0;i<=NX;i++) for(j=0;j<=2;j++){
+      var x=i*2, y=j*2, top=roof(y);
+      tube([x,y,z0],[x,y,top],2.4,STEEL);
+      for(k=1;z0+k*.5<top-.05;k++) line([x-.06,y,z0+k*.5],[x+.06,y,z0+k*.5],2.6,'#d5d8dd');
+    }
+    /* zemesnioji puse */
+    for(i=0;i<NX;i++) [.5,1,2,2.5].forEach(function(h){ledX(i,0,h);});
+    /* sonai */
+    [0,len].forEach(function(x){
+      for(var j=0;j<2;j++) [.5,1,2,2.5].forEach(function(h){ledY(x,j,h);});
+      tube([x,0,z0+2],[x,2,z0],1.8,DIAG); tube([x,D,z0+2],[x,2,z0],1.8,DIAG);
+    });
+    /* aukstesnioji puse */
+    var open=NX>2?1:0;
+    for(i=0;i<NX;i++){ledX(i,D,2.5); ledX(i,D,3);}
+    ledX(open,D,.5); ledX(open,D,1);
+    tube([open*2,D,z0+1],[open*2+2,D,z0],1.8,DIAG);
+    /* vidiniai rysiai 2,5 m aukstyje */
+    for(i=0;i<NX;i++) ledX(i,2,2.5);
+    for(i=1;i<NX;i++) for(j=0;j<2;j++) ledY(i*2,j,2.5);
+    var zb=z0+2.5;
+    tube([0,2,zb],[2,D,zb],1.8,DIAG); tube([2,D,zb],[4,2,zb],1.8,DIAG);
+    if(NX>2){tube([4,2,zb],[len,D,zb],1.8,DIAG); tube([4,2,zb],[len,0,zb],1.8,DIAG);}
+    /* zemesniosios puses spyriai */
+    tube([0,0,z0+2],[2,0,z0],2,DIAG); tube([len,0,z0+2],[len-2,0,z0],2,DIAG);
+    /* stogo vamzdziai */
+    for(i=0;i<=NX;i++) tube([i*2,-.35,roof(-.35)+.07],[i*2,D+.35,roof(D+.35)+.07],4.2,'#eef0f3');
+
+    /* matmenys */
+    function dim(a,b,text,t){
+      line(a,b,1,'#ffffff');
+      [a,b].forEach(function(p){line([p[0]-t[0],p[1]-t[1],p[2]],[p[0]+t[0],p[1]+t[1],p[2]],1,'#ffffff');});
+      labels.push({p:lerp(a,b,.5),t:text});
+    }
+    dim([0,-1.1,0],[len,-1.1,0],len+' m',[0,.2]);
+    dim([len+1,0,0],[len+1,D,0],D+' m',[.2,0]);
+    return {items:items,labels:labels};
+  }
+
   /* Permatomas langas virs 12x10 langelio: atsiveria uzvedus pele, ant telefono - palietus */
   var box=null, cv=null, ctx=null, az, el, zoom, auto, frame=0, last=0, pointers={}, pinch=0, openT=0, closeT=0, tileEl=null, mouse=null, startY=0;
   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function reset(){az=-.55; el=.38; zoom=1;}
+  function reset(){az=FOH?.5:-.55; el=FOH?.33:.38; zoom=1;}
   function request(){if(!frame) frame=requestAnimationFrame(tick);}
   function tick(t){
     frame=0; if(!box) return;
@@ -394,13 +461,13 @@
     if(!W||!H) return;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/((W<500?21.5:23)-(12.5-SW)+(wings?5:0)),H/Math.min(18.5,COL*1.2+SD*.62+1.8))*zoom;
+    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=(FOH?Math.min(W/(SW+5.2),H/6.4):Math.min(W/((W<500?21.5:23)-(12.5-SW)+(wings?5:0)),H/Math.min(18.5,COL*1.2+SD*.62+1.8)))*zoom;
     function pr(p){
       var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-COL*.54, X=x*ca-y*sa, Y=x*sa+y*ca;
       return [W/2+X*k, H*.47-(z*ce+Y*se)*k, Y*ce-z*se];
     }
     var list=model.items.map(function(it){
-      var q=it.p.map(pr), d=0; q.forEach(function(v){d+=v[2];}); return {it:it,q:q,d:d/q.length};
+      var q=it.p.map(pr), d=0; q.forEach(function(v){d+=v[2];}); return {it:it,q:q,d:d/q.length+(it.layer||0)*1000};
     }).sort(function(a,b){return b.d-a.d;});
     var lw=Math.max(.55,Math.min(1.8,k/32));
     ctx.lineCap='round'; ctx.lineJoin='round';
@@ -449,11 +516,18 @@
     if(!m) return; e.preventDefault(); stop(); az+=m[0]; el+=m[1]; clamp(); request();
   }
   function leaveSoon(){ clearTimeout(closeT); closeT=setTimeout(function(){ if(!Object.keys(pointers).length) close(); },300); }
-  function useModel(){ var key=size+(wings?'w':'n'); model=models[key]||(models[key]=build(wings)); }
+  function useModel(){ var key=size+(wings?'w':'n'); model=models[key]||(models[key]=FOH?buildFOH(FOH):build(wings)); }
   function setWings(on){
     wings=on; useModel();
     box.querySelector('.sk360-wings').setAttribute('aria-pressed',on?'true':'false');
     box.querySelector('.sk360-extra').textContent=on?" \u00b7 wing'ai po "+num(WING)+' m':'';
+    request();
+  }
+  /* operatorines dydzio perjungimas 4x4 / 6x4 */
+  function setFoh(six){
+    setSize(six?'FOH6':'FOH4'); useModel();
+    box.querySelector('.sk360-foh').setAttribute('aria-pressed',six?'true':'false');
+    box.querySelector('.sk360-fohsize').textContent=FOH+' × 4 m';
     request();
   }
   function open(tile){
@@ -461,8 +535,8 @@
     if(box){ if(tileEl===tile) return; close(); }
     tileEl=tile; setSize(tile.getAttribute('data-sk360')); wings=false; useModel(); reset(); auto=!reduced; last=0; startY=window.scrollY;
     box=document.createElement('div'); box.id='sk360';
-    box.setAttribute('role','dialog'); box.setAttribute('aria-label','Scena '+PW+' x '+PD+' m, sukama schema');
-    box.innerHTML='<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos '+num(COL)+' m · pakyla '+num(PH)+' m'+(MONO?' · vienšlaitis stogas':'')+' · balastas po 1 t<span class="sk360-extra"></span></span></div>'
+    box.setAttribute('role','dialog'); box.setAttribute('aria-label',FOH?'Operatorinė FOH, sukama schema':'Scena '+PW+' x '+PD+' m, sukama schema');
+    box.innerHTML=(FOH?'<div class="sk360-head"><div class="sk360-title"><strong>Operatorinė - FOH</strong><button type="button" class="sk360-wings sk360-foh" aria-pressed="false">6×4</button></div><span><span class="sk360-fohsize">4 × 4 m</span> · Layher konstrukcija · vienšlaitis stogas</span></div>':'<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos '+num(COL)+' m · pakyla '+num(PH)+' m'+(MONO?' · vienšlaitis stogas':'')+' · balastas po 1 t<span class="sk360-extra"></span></span></div>')
       +'<button type="button" class="sk360-x" aria-label="Uždaryti">&times;</button>'
       +'<canvas></canvas>'
       +'<div class="sk360-foot"><span>Judinkite pelę ar braukite pirštu, kad pasuktumėte</span><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div>';
@@ -473,6 +547,7 @@
     box.addEventListener('pointerleave',function(e){ mouse=null; if(e.pointerType==='mouse') leaveSoon(); });
     box.addEventListener('click',function(e){
       if(e.target.closest('.sk360-x')) return close();
+      if(e.target.closest('.sk360-foh')) return setFoh(FOH!==6);
       if(e.target.closest('.sk360-wings')) return setWings(!wings);
       if(e.target.closest('.sk360-cta')){
         e.preventDefault(); close();
@@ -510,7 +585,7 @@
   function mark(){
     [].forEach.call(document.querySelectorAll('#sk-sizes .sk-size'),function(c){
       var d=c.querySelector('.sk-size-dim');
-      var key=d&&(d.textContent.match(/^\d+×\d+/)||[])[0];
+      var key=c.classList.contains('sk-foh')?'FOH4':d&&(d.textContent.match(/^\d+×\d+/)||[])[0];
       if(!SIZES[key]||c.classList.contains('sk360-tile')) return;
       c.setAttribute('data-sk360',key); c.classList.add('sk360-tile');c.setAttribute('role','button'); c.setAttribute('tabindex','0');
       var b=document.createElement('span'); b.className='sk360-badge'; b.textContent='360°'; c.appendChild(b);
