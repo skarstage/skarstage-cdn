@@ -186,3 +186,11 @@ a.grid-button--primary:hover,button.grid-button--primary:hover,.layout-element__
   .block-background img.sk-bgx[data-skf="bg-2.jpg"]{object-position:72% center!important}
   .block-background img.sk-bgx[data-skf="bg-5.jpg"]{object-position:30% center!important}
 }
+
+/* SKP-KORTELES v1 */
+/* Galioja nuo pirmos akimirkos, dar nepaleidus JS: korteles iskart permatomos,
+   o originalus pavadinimai po jomis nerodomi (JS juos perkelia ant nuotrauku). */
+#ai-RfWFZS .layout-element__component--GridImage img{filter:grayscale(.55) brightness(.55)!important;opacity:.5}
+#ai-RfWFZS .layout-element__component--GridTextBox{visibility:hidden}
+#ai-RfWFZS .sk-card-title{animation:skCardTitle .35s ease both}
+@keyframes skCardTitle{from{opacity:0}to{opacity:1}}

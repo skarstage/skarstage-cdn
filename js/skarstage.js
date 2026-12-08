@@ -118,6 +118,15 @@
 
   function hydrated(){ var m=document.querySelector('main.page'), isl=m&&m.closest('astro-island'); return !isl||!isl.hasAttribute('ssr'); }
   function run(){ path=location.pathname.replace(/\/+$/,''); onScroll(); if(!hydrated()){ setTimeout(later,300); return; } nav(); if(path===''){ home(); logoHome(); } else { logoOff(); } if(/igyvendinti-projektai/.test(path)) projects(); }
+  /* korteliu pavadinimai uzdedami is karto, kai tik puslapis "atgyja", nelaukiant bendro atidejimo */
+  var tries=0, quick=setInterval(function(){
+    var hero=document.getElementById(CONFIG.heroId);
+    if(hero&&hydrated()){
+      cards(hero,[].slice.call(hero.querySelectorAll('.layout-element__component--GridTextBox')).filter(function(t){return !t.querySelector('h1');}));
+      if(hero.querySelector('.sk-card')) clearInterval(quick);
+    }
+    if(++tries>200) clearInterval(quick);
+  },50);
   var tm; function later(){clearTimeout(tm);tm=setTimeout(run,250);}
   if(document.readyState!=='loading') later(); else document.addEventListener('DOMContentLoaded',later);
   window.addEventListener('load',later);
