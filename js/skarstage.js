@@ -226,16 +226,18 @@
 /* SKP-SCENA-360 v2 */
 (function(){
   /* matmenys, m */
-  var PH=1.6, COL=10, ZT=9.1, TH=0.45;
-  /* dydziai su 360 perziura: pakyla pw x pd, konstrukcija sw x sd, rise - kraigo pakilimas (tas pats slaitas) */
+  var TH=0.45;
+  /* dydziai su 360 perziura: pakyla pw x pd (aukstis ph), konstrukcija sw x sd, kolonos col,
+     wing - wing fermos ilgis, rise - kraigo pakilimas (tas pats slaitas) */
   var SIZES={
-    '12×10':{pw:12, pd:10, sw:12.5, sd:10.5, rise:2},
-    '10×8': {pw:10, pd:8,  sw:10.5, sd:8.5,  rise:1.68}
+    '12×10':{pw:12, pd:10, ph:1.6, sw:12.5, sd:10.5, col:10, wing:3.5, rise:2},
+    '10×8': {pw:10, pd:8,  ph:1.6, sw:10.5, sd:8.5,  col:10, wing:3.5, rise:1.68},
+    '8×6':  {pw:8,  pd:6,  ph:1.2, sw:8.5,  sd:6.5,  col:9,  wing:3,   rise:1.36}
   };
-  var PW, PD, SW, SD, RISE, size='';
-  function setSize(key){ var s=SIZES[key]; size=key; PW=s.pw; PD=s.pd; SW=s.sw; SD=s.sd; RISE=s.rise; }
+  var PW, PD, PH, SW, SD, COL, ZT, WING, RISE, size='';
+  function setSize(key){ var s=SIZES[key]; size=key; PW=s.pw; PD=s.pd; PH=s.ph; SW=s.sw; SD=s.sd; COL=s.col; ZT=s.col-.9; WING=s.wing; RISE=s.rise; }
   function num(n){return String(n).replace('.',',');}
-  var WING=3.5, models={}, model=null, wings=false;
+  var models={}, model=null, wings=false;
 
   function build(wg){
     var items=[], labels=[], H=TH/2;
@@ -303,7 +305,7 @@
     tower(0,0); tower(SW,0); tower(0,SD); tower(SW,SD);
 
     /* wing'ai: po viena priekine kolona is abieju sonu.
-       3,5 m - pati ferma, matuojant nuo kolonos krasto iki kolonos krasto (ne tarp asiu) */
+       WING - pati ferma, matuojant nuo kolonos krasto iki kolonos krasto (ne tarp asiu) */
     if(wg){
       tower(-WING-TH,0); tower(SW+WING+TH,0);
       [[-H-WING,-H],[SW+H,SW+H+WING]].forEach(function(s){
@@ -311,7 +313,7 @@
         var zd=COL+.75;
         line([s[0],-H,zd],[s[1],-H,zd],1.2,'#ffffff');
         [s[0],s[1]].forEach(function(x){line([x,-H,ZT+TH],[x,-H,zd+.25],1.2,'#ffffff');});
-        labels.push({p:[(s[0]+s[1])/2,-H,zd+.75],t:'3,5 m'});
+        labels.push({p:[(s[0]+s[1])/2,-H,zd+.75],t:num(WING)+' m'});
       });
     }
 
@@ -345,8 +347,8 @@
     var off=wg?WING+TH:0;
     dim([SW+off+1.9,y0,0],[SW+off+1.9,y1,0],num(PD)+' m',[.25,0,0],.28);
     dim([SW+off+3.4,0,0],[SW+off+3.4,SD,0],num(SD)+' m',[.25,0,0],.74);
-    dim([SW+1.6,SD,0],[SW+1.6,SD,COL],'10 m',[.25,0,0]);
-    dim([-1.6,0,0],[-1.6,0,PH],'1,6 m',[.25,0,0]);
+    dim([SW+1.6,SD,0],[SW+1.6,SD,COL],num(COL)+' m',[.25,0,0]);
+    dim([-1.6,0,0],[-1.6,0,PH],num(PH)+' m',[.25,0,0]);
     return {items:items,labels:labels};
   }
 
@@ -368,7 +370,7 @@
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
     var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/((W<500?21.5:23)-(12.5-SW)+(wings?5:0)),H/18.5)*zoom;
     function pr(p){
-      var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-5.4, X=x*ca-y*sa, Y=x*sa+y*ca;
+      var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-COL*.54, X=x*ca-y*sa, Y=x*sa+y*ca;
       return [W/2+X*k, H*.47-(z*ce+Y*se)*k, Y*ce-z*se];
     }
     var list=model.items.map(function(it){
@@ -425,7 +427,7 @@
   function setWings(on){
     wings=on; useModel();
     box.querySelector('.sk360-wings').setAttribute('aria-pressed',on?'true':'false');
-    box.querySelector('.sk360-extra').textContent=on?" \u00b7 wing'ai po 3,5 m":'';
+    box.querySelector('.sk360-extra').textContent=on?" \u00b7 wing'ai po "+num(WING)+' m':'';
     request();
   }
   function open(tile){
@@ -434,7 +436,7 @@
     tileEl=tile; setSize(tile.getAttribute('data-sk360')); wings=false; useModel(); reset(); auto=!reduced; last=0; startY=window.scrollY;
     box=document.createElement('div'); box.id='sk360';
     box.setAttribute('role','dialog'); box.setAttribute('aria-label','Scena '+PW+' x '+PD+' m, sukama schema');
-    box.innerHTML='<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos 10 m · pakyla 1,6 m<span class="sk360-extra"></span></span></div>'
+    box.innerHTML='<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos '+num(COL)+' m · pakyla '+num(PH)+' m<span class="sk360-extra"></span></span></div>'
       +'<button type="button" class="sk360-x" aria-label="Uždaryti">&times;</button>'
       +'<canvas></canvas>'
       +'<div class="sk360-foot"><span>Judinkite pelę ar braukite pirštu, kad pasuktumėte</span><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div>';
