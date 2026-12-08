@@ -293,14 +293,16 @@
 
     tower(0,0); tower(SW,0); tower(0,SD); tower(SW,SD);
 
-    /* wing'ai: po viena priekine kolona is abieju sonu, sujungta 3,5 m ferma */
+    /* wing'ai: po viena priekine kolona is abieju sonu.
+       3,5 m - pati ferma, matuojant nuo kolonos krasto iki kolonos krasto (ne tarp asiu) */
     if(wg){
-      tower(-WING,0); tower(SW+WING,0);
-      [[-WING,0],[SW,SW+WING]].forEach(function(s){
-        truss([s[0]+H,-H,ZT],[s[1]-H,-H,ZT],[0,TH,0],[0,0,TH]);
-        line([s[0],0,COL+.8],[s[1],0,COL+.8],1,'#ffffff');
-        [s[0],s[1]].forEach(function(x){line([x,0,COL+.55],[x,0,COL+1.05],1,'#ffffff');});
-        labels.push({p:[(s[0]+s[1])/2,0,COL+.8],t:'3,5 m'});
+      tower(-WING-TH,0); tower(SW+WING+TH,0);
+      [[-H-WING,-H],[SW+H,SW+H+WING]].forEach(function(s){
+        truss([s[0],-H,ZT],[s[1],-H,ZT],[0,TH,0],[0,0,TH]);
+        var zd=COL+.75;
+        line([s[0],-H,zd],[s[1],-H,zd],1.2,'#ffffff');
+        [s[0],s[1]].forEach(function(x){line([x,-H,ZT+TH],[x,-H,zd+.25],1.2,'#ffffff');});
+        labels.push({p:[(s[0]+s[1])/2,-H,zd+.75],t:'3,5 m'});
       });
     }
 
@@ -312,7 +314,9 @@
     /* stogas */
     var mid=SW/2, top=ZT+RISE+TH;
     [0,SD].forEach(function(y){
-      truss([-.7,y-H,ZT],[SW+.7,y-H,ZT],[0,TH,0],[0,0,TH]);
+      /* su wing'ais priekine santvara baigiasi ties kolonomis, kad neuzliptu ant wing fermos */
+      var ext=(wg&&y===0)?H:.7;
+      truss([-ext,y-H,ZT],[SW+ext,y-H,ZT],[0,TH,0],[0,0,TH]);
       truss([.2,y-H,ZT+TH],[mid,y-H,ZT+RISE],[0,TH,0],[0,0,TH]);
       truss([mid,y-H,ZT+RISE],[SW-.2,y-H,ZT+TH],[0,TH,0],[0,0,TH]);
       truss([mid-H,y-H,ZT+TH],[mid-H,y-H,ZT+RISE],[TH,0,0],[0,TH,0]);
@@ -329,7 +333,7 @@
     /* skaiciai skirtingose linijos vietose, kad siaurame ekrane nepersidengtu */
     dim([x0,-1.9,0],[x1,-1.9,0],'12 m',[0,.25,0],.3);
     dim([0,-3.4,0],[SW,-3.4,0],'12,5 m',[0,.25,0],.72);
-    var off=wg?WING:0;
+    var off=wg?WING+TH:0;
     dim([SW+off+1.9,y0,0],[SW+off+1.9,y1,0],'10 m',[.25,0,0],.28);
     dim([SW+off+3.4,0,0],[SW+off+3.4,SD,0],'10,5 m',[.25,0,0],.74);
     dim([SW+1.6,SD,0],[SW+1.6,SD,COL],'10 m',[.25,0,0]);
