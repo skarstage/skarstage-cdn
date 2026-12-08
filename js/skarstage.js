@@ -788,7 +788,7 @@
     {f:'bg-2.jpg', c:'#C2410C', d:'#9A3412', rgb:'194,65,12'}
   ];
   var BLOCKS=['ai-RfWFZS','ai-HeKbwb'];
-  var EVERY=10000, FADE=1600, i=0, busy=false;
+  var EVERY=10000, FADE=3000, i=0, busy=false;
   var root=document.documentElement;
 
   function boxes(){

@@ -21,7 +21,7 @@ html.sk-home:not(.sk-logo-docked) .block-header-logo__image{opacity:0!important}
 @keyframes skFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* Mygtukai: svytejimas */
 .layout-element__component--GridButton a,.layout-element__component--GridForm button,form button[type=submit]{transition:transform .25s ease,box-shadow .25s ease,background-color .25s ease!important}
-.layout-element__component--GridButton a:hover,.layout-element__component--GridForm button:hover,form button[type=submit]:hover{transform:translateY(-2px);box-shadow:0 0 0 4px rgba(var(--sk-rgb),.22),0 10px 30px rgba(var(--sk-rgb),.45)!important}
+.layout-element__component--GridButton a:hover,.layout-element__component--GridForm button:hover,form button[type=submit]:hover{transform:translateY(-2px);box-shadow:0 0 0 4px color-mix(in srgb,var(--sk-red) 22%,transparent),0 10px 30px color-mix(in srgb,var(--sk-red) 45%,transparent)!important}
 /* Korteles: pavadinimas ant nuotraukos + hover */
 .sk-card{position:relative!important;overflow:hidden!important}
 .sk-card img{transition:filter .4s ease,transform .5s ease}
@@ -37,14 +37,14 @@ html.sk-home:not(.sk-logo-docked) .block-header-logo__image{opacity:0!important}
 #ai-RfWFZS .layout-element__component--GridShape{opacity:0!important}
 /* Nauja skiltis: standartines scenos */
 .sk-sizes{position:relative;z-index:5;background:#121315;color:#fff;padding:96px 24px;font-family:Poppins,sans-serif;overflow:hidden}
-.sk-sizes::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(var(--sk-rgb),.14),transparent 60%);pointer-events:none}
+.sk-sizes::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--sk-red) 14%,transparent),transparent 60%);pointer-events:none}
 .sk-wrap{position:relative;max-width:1100px;margin:0 auto}
 .sk-eyebrow{color:var(--sk-red);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;margin:0 0 12px}
 .sk-h2{font-size:44px;line-height:1.15;font-weight:500;margin:0 0 14px;color:#fff}
 .sk-lead{font-size:17px;line-height:1.6;color:rgba(255,255,255,.72);max-width:640px;margin:0 0 48px}
 .sk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .sk-size{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:30px 24px;transition:transform .35s ease,border-color .35s ease,background-color .35s ease}
-.sk-size:hover{transform:translateY(-6px);border-color:rgba(var(--sk-rgb),.6);background:rgba(var(--sk-rgb),.07)}
+.sk-size:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--sk-red) 60%,transparent);background:color-mix(in srgb,var(--sk-red) 7%,transparent)}
 .sk-size-dim{font-size:40px;font-weight:600;line-height:1;margin:0 0 10px;color:#fff;white-space:nowrap}
 .sk-size-dim small{font-size:18px;font-weight:500;color:rgba(255,255,255,.6);margin-left:4px}
 .sk-size-area{font-size:15px;color:rgba(255,255,255,.7);margin:0}
@@ -53,7 +53,7 @@ html.sk-home:not(.sk-logo-docked) .block-header-logo__image{opacity:0!important}
 .sk-systems{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:0}
 .sk-systems b{color:#fff;font-weight:600;letter-spacing:.18em;margin:0 6px}
 .sk-btn{display:inline-block;background:var(--sk-red);color:#fff!important;text-decoration:none!important;font-weight:600;font-size:15px;padding:15px 30px;border-radius:999px;transition:transform .25s ease,box-shadow .25s ease,background-color .25s ease}
-.sk-btn:hover{background:var(--sk-red-d);transform:translateY(-2px);box-shadow:0 0 0 4px rgba(var(--sk-rgb),.22),0 10px 30px rgba(var(--sk-rgb),.45)}
+.sk-btn:hover{background:var(--sk-red-d);transform:translateY(-2px);box-shadow:0 0 0 4px color-mix(in srgb,var(--sk-red) 22%,transparent),0 10px 30px color-mix(in srgb,var(--sk-red) 45%,transparent)}
 /* Iskilimo animacija */
 .sk-reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
 .sk-reveal.sk-in{opacity:1;transform:none}
@@ -171,12 +171,12 @@ a.skpp-link{color:inherit!important;text-decoration:underline!important;cursor:p
 /* SKP-FONAS v1 */
 @property --sk-red{syntax:'<color>';inherits:true;initial-value:#E5371F}
 @property --sk-red-d{syntax:'<color>';inherits:true;initial-value:#C42C17}
-:root{transition:--sk-red 1.6s ease,--sk-red-d 1.6s ease}
-.block-background img.sk-bgx{opacity:0;transition:opacity 1.6s ease}
+:root{transition:--sk-red 3.5s ease-in-out,--sk-red-d 3.5s ease-in-out}
+.block-background img.sk-bgx{opacity:0;transition:opacity 3s ease-in-out}
 .block-background img.sk-bgx.sk-on{opacity:1}
 a.grid-button--primary,button.grid-button--primary,.layout-element__component--GridForm button.grid-button{background-color:var(--sk-red)!important;border-color:var(--sk-red)!important}
-a.grid-button--primary:hover,button.grid-button--primary:hover,.layout-element__component--GridForm button.grid-button:hover{background-color:var(--sk-red-d)!important;box-shadow:0 0 0 4px rgba(var(--sk-rgb),.22),0 10px 30px rgba(var(--sk-rgb),.45)!important}
-@media (prefers-reduced-motion:reduce){:root,.block-background img.sk-bgx{transition:none}}
+a.grid-button--primary:hover,button.grid-button--primary:hover,.layout-element__component--GridForm button.grid-button:hover{background-color:var(--sk-red-d)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--sk-red) 22%,transparent),0 10px 30px color-mix(in srgb,var(--sk-red) 45%,transparent)!important}
+/* spalvu ir nuotrauku istirpimas nera judesys, todel paliekamas ir isjungus animacijas */
 /* sviesesnes nuotraukos patamsinamos, kad baltas logotipas ir tekstas liktu ryskus */
 #ai-RfWFZS .block-background img.sk-bgx[data-skf="bg-4.jpg"]{filter:blur(3px) brightness(.62)}
 #ai-RfWFZS .block-background img.sk-bgx[data-skf="bg-1.jpg"]{filter:blur(3px) brightness(.8)}
