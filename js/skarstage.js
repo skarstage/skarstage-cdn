@@ -266,11 +266,13 @@
       poly([[a,c,z1],[b,c,z1],[b,d,z1],[a,d,z1]],'#b5b9c1','#555');
     }
     function tower(x,y){
-      [[-1.25,0],[1.25,0],[0,-1.25],[0,1.25]].forEach(function(d){
-        var end=[x+d[0],y+d[1],.08];
-        line([x,y,.28],end,3,'#a9adb5');
-        line([x,y,1.25],lerp([x,y,.2],end,.7),1.8,'#a9adb5');
+      /* aliumines atramos: koja is kiekvieno kolonos kampo, spyris - prie to paties kampinio fermos vamzdzio */
+      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(d){
+        var c=[x+d[0]*H,y+d[1]*H], end=[c[0]+d[0]*.9,c[1]+d[1]*.9,.08], foot=[c[0],c[1],.28];
+        line(foot,end,3,'#a9adb5');
+        line([c[0],c[1],1.35],lerp(foot,end,.72),2,'#a9adb5');
         line(end,[end[0],end[1],-.06],2.4,'#a9adb5');
+        line([end[0]-.1,end[1],-.06],[end[0]+.1,end[1],-.06],2.4,'#a9adb5');
       });
       truss([x-H,y-H,.15],[x-H,y-H,COL],[TH,0,0],[0,TH,0],.55,'#b9bdc4',1.7);
       box(x,y,COL,COL+.28,H+.06);
