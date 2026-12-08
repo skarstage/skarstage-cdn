@@ -745,3 +745,19 @@
   var t; new MutationObserver(function(){clearTimeout(t); t=setTimeout(add,200);}).observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(add,600);
 })();
+/* SKP-APSAUGA v1 */
+/* Kompiuteryje: be desinio peles mygtuko, nuotrauku nutempimo ir kodo atidarymo klavisu.
+   Tai tik apsunkina kopijavima. Formos laukuose meniu paliekamas. */
+(function(){
+  if(!/(^|\.)skarstage\.lt$/.test(location.hostname)) return;
+  if(!window.matchMedia||!window.matchMedia('(pointer: fine)').matches) return;
+  function field(t){return !!(t&&t.closest&&t.closest('input,textarea,[contenteditable="true"]'));}
+  document.addEventListener('contextmenu',function(e){ if(!field(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ var t=e.target; if(t&&t.nodeName&&/^(IMG|A|VIDEO)$/.test(t.nodeName)) e.preventDefault(); },true);
+  document.addEventListener('keydown',function(e){
+    var c=e.code, mod=e.ctrlKey||e.metaKey;
+    var tools=mod&&(e.shiftKey||e.altKey)&&(c==='KeyI'||c==='KeyJ'||c==='KeyC');
+    var source=mod&&!e.shiftKey&&(c==='KeyU'||c==='KeyS');
+    if(c==='F12'||tools||source) e.preventDefault();
+  },true);
+})();
