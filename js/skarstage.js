@@ -768,11 +768,12 @@
 (function(){
   var CDN='https://skarstage.github.io/skarstage-cdn/img/';
   var SLIDES=[
-    /* kiekvienas projektas tik po karta; '' - originali (Martyno Kavaliausko sou) */
-    {f:'',            c:'#E5371F', d:'#C42C17', rgb:'229,55,31'},
-    {f:'adrina-4.jpg',c:'#BE185D', d:'#9D174D', rgb:'190,24,93'},
-    {f:'agro-3.jpg',  c:'#15803D', d:'#166534', rgb:'21,128,61'},
-    {f:'ewa-2.jpg',   c:'#B45309', d:'#92400E', rgb:'180,83,9'}
+    /* uzsakovo nuotraukos (img/bg-1..5), ratu: pradedama nuo bg-3, nes ji is to paties sou kaip originali */
+    {f:'bg-3.jpg', c:'#E5371F', d:'#C42C17', rgb:'229,55,31'},
+    {f:'bg-4.jpg', c:'#15803D', d:'#166534', rgb:'21,128,61'},
+    {f:'bg-5.jpg', c:'#D90429', d:'#AD0320', rgb:'217,4,41'},
+    {f:'bg-1.jpg', c:'#6B7280', d:'#4B5563', rgb:'107,114,128'},
+    {f:'bg-2.jpg', c:'#C2410C', d:'#9A3412', rgb:'194,65,12'}
   ];
   var BLOCKS=['ai-RfWFZS','ai-HeKbwb'];
   var EVERY=8000, FADE=1600, i=0, busy=false;
@@ -831,6 +832,8 @@
       });
     });
   }
+  /* pirma nuotrauka parodoma iskart, nelaukiant intervalo */
+  setTimeout(function(){ if(!busy&&i===0) show(0); },1500);
   setInterval(function(){
     if(document.hidden||busy) return;
     if(!boxes().length){ if(i){i=0; color(SLIDES[0]);} return; }
