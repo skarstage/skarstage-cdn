@@ -102,9 +102,12 @@
   function logoHome(){
     var hl=headerLogo(); if(!hl||!hl.complete) return;
     document.documentElement.classList.add('sk-home');
-    if(!fly||!document.body.contains(fly)){ fly=document.createElement('img'); fly.className='sk-flylogo'; fly.alt=''; fly.setAttribute('aria-hidden','true'); document.body.appendChild(fly); }
+    var fresh=false;
+    if(!fly||!document.body.contains(fly)){ if(!measureSlot()) return; fresh=true; fly=document.createElement('img'); fly.className='sk-flylogo'; fly.alt=''; fly.setAttribute('aria-hidden','true'); document.body.appendChild(fly); }
     if(fly.src!==(hl.currentSrc||hl.src)) fly.src=hl.currentSrc||hl.src;
     slot=measureSlot(); updateFly();
+    /* pirma karta logotipas islenda is apacios, kaip korteles */
+    if(fresh&&!reduced&&window.scrollY<40&&fly.animate) fly.animate([{transform:'translateY(70px)',opacity:0},{transform:'none',opacity:1}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'});
   }
   function logoOff(){ document.documentElement.classList.remove('sk-home','sk-logo-docked'); if(fly&&fly.parentNode) fly.parentNode.removeChild(fly); fly=null; slot=null; }
   var raf=0; window.addEventListener('scroll',function(){ if(raf) return; raf=requestAnimationFrame(function(){raf=0; updateFly();}); },{passive:true});
@@ -123,7 +126,9 @@
     var hero=document.getElementById(CONFIG.heroId);
     if(hero&&hydrated()){
       cards(hero,[].slice.call(hero.querySelectorAll('.layout-element__component--GridTextBox')).filter(function(t){return !t.querySelector('h1');}));
-      if(hero.querySelector('.sk-card')) clearInterval(quick);
+      var isHome=location.pathname.replace(/\/+$/,'')==='';
+      if(isHome) logoHome();
+      if(hero.querySelector('.sk-card')&&(!isHome||fly)) clearInterval(quick);
     }
     if(++tries>200) clearInterval(quick);
   },50);
