@@ -339,7 +339,7 @@
     if(!W||!H) return;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/(W<500?20:23),H/19)*zoom;
+    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/(W<500?21.5:23),H/19)*zoom;
     function pr(p){
       var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-5.4, X=x*ca-y*sa, Y=x*sa+y*ca;
       return [W/2+X*k, H*.47-(z*ce+Y*se)*k, Y*ce-z*se];
@@ -358,6 +358,7 @@
     ctx.font='600 '+(W<500?11:14)+'px Poppins,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     model.labels.forEach(function(l){
       var q=pr(l.p), w=ctx.measureText(l.t).width+12, h=W<500?18:22;
+      q[0]=Math.max(w/2+3,Math.min(W-w/2-3,q[0]));
       ctx.fillStyle='rgba(0,0,0,.78)'; ctx.fillRect(q[0]-w/2,q[1]-h/2,w,h);
       ctx.fillStyle='#fff'; ctx.fillText(l.t,q[0],q[1]);
     });
