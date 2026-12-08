@@ -763,20 +763,18 @@
 })();
 
 /* SKP-FONAS v1 */
-/* Fono nuotraukos keiciasi kas 8 s, kartu keiciasi akcento spalva (mygtukai, antrastes, zenkliukai).
+/* Fono nuotraukos keiciasi kas 10 s, kartu keiciasi akcento spalva (mygtukai, antrastes, zenkliukai).
    Norint prideti nuotrauka - nauja eilute SLIDES. f:'' - originali svetaines nuotrauka. */
 (function(){
   var CDN='https://skarstage.github.io/skarstage-cdn/img/';
   var SLIDES=[
-    /* uzsakovo nuotraukos (img/bg-1..5), ratu: pradedama nuo bg-3, nes ji is to paties sou kaip originali */
+    /* uzsakovo nuotraukos (img/bg-3, bg-1, bg-2), ratu: pradedama nuo bg-3, nes ji is to paties sou kaip originali */
     {f:'bg-3.jpg', c:'#E5371F', d:'#C42C17', rgb:'229,55,31'},
-    {f:'bg-4.jpg', c:'#15803D', d:'#166534', rgb:'21,128,61'},
-    {f:'bg-5.jpg', c:'#D90429', d:'#AD0320', rgb:'217,4,41'},
     {f:'bg-1.jpg', c:'#6B7280', d:'#4B5563', rgb:'107,114,128'},
     {f:'bg-2.jpg', c:'#C2410C', d:'#9A3412', rgb:'194,65,12'}
   ];
   var BLOCKS=['ai-RfWFZS','ai-HeKbwb'];
-  var EVERY=8000, FADE=1600, i=0, busy=false;
+  var EVERY=10000, FADE=1600, i=0, busy=false;
   var root=document.documentElement;
 
   function boxes(){
