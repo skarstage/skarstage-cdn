@@ -240,7 +240,7 @@
     'FOH6': {foh:6}
   };
   var PW, PD, PH, SW, SD, COL, ZT, ZB, WING, RISE, MONO, FOH=0, size='';
-  function setSize(key){ var s=SIZES[key]; size=key; FOH=s.foh||0; if(FOH){SW=FOH; SD=4; COL=3.2; return;} PW=s.pw; PD=s.pd; PH=s.ph; SW=s.sw; SD=s.sd; COL=s.col; ZT=s.col-.9; MONO=!!s.drop; ZB=ZT-(s.drop||0); WING=s.wing; RISE=s.rise||0; }
+  function setSize(key){ var s=SIZES[key]; size=key; FOH=s.foh||0; if(FOH){SW=FOH; SD=4; COL=3.35; return;} PW=s.pw; PD=s.pd; PH=s.ph; SW=s.sw; SD=s.sd; COL=s.col; ZT=s.col-.9; MONO=!!s.drop; ZB=ZT-(s.drop||0); WING=s.wing; RISE=s.rise||0; }
   function num(n){return String(n).replace('.',',');}
   var models={}, model=null, wings=false;
 
@@ -384,7 +384,7 @@
   /* Operatorine (FOH): Layher karkasas len x 4 m, vienslaitis stogas.
      y=0 - zemesnioji puse, y=4 - aukstesnioji. Aukstciai ir spyriai pagal uzsakovo breziini. */
   function buildFOH(len){
-    var items=[], labels=[], z0=.2, D=4, NX=len/2, i, j, k, STEEL='#b9bdc4', DIAG='#979da7';
+    var items=[], labels=[], PH=.4, z0=PH-.07, D=4, NX=len/2, i, j, k, STEEL='#b9bdc4', DIAG='#979da7';
     function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
     /* layer: didesnis skaicius piesiamas anksciau (apacia po grindimis) */
     function line(a,b,w,c,layer){items.push({p:[a,b],w:w,c:c,layer:layer||0});}
@@ -400,9 +400,17 @@
       if(i<NX) tube([i*2,j*2,z0],[i*2+2,j*2,z0],1.8,DIAG,2);
       if(j<2) tube([i*2,j*2,z0],[i*2,j*2+2,z0],1.8,DIAG,2);
     }
+    /* pakylos karkasas kaip scenoje: apatinis rysys ir istrizi spyriai per perimetra */
+    function brace(a,b,n){line([a[0],a[1],n%2?z0:.08],[b[0],b[1],n%2?.08:z0],1.4,'#6d727b',2);}
+    for(i=0;i<=NX;i++) for(j=0;j<=2;j++){
+      if(i<NX) tube([i*2,j*2,.08],[i*2+2,j*2,.08],1.6,DIAG,2);
+      if(j<2) tube([i*2,j*2,.08],[i*2,j*2+2,.08],1.6,DIAG,2);
+    }
+    for(i=0;i<NX;i++){brace([i*2,0],[i*2+2,0],i); brace([i*2,D],[i*2+2,D],i);}
+    for(j=0;j<2;j++){brace([0,j*2],[0,j*2+2],j); brace([len,j*2],[len,j*2+2],j);}
     /* pakylos - tokios pat kaip scenose: 2 x 1 m, tos pacios spalvos */
     for(i=0;i<NX;i++) for(k=0;k<D;k++){
-      var a=i*2, zf=z0+.07;
+      var a=i*2, zf=PH;
       items.push({p:[[a,k,zf],[a+2,k,zf],[a+2,k+1,zf],[a,k+1,zf]],f:(i+k)%2?'#4a4d54':'#53565e',c:'#2a2c31',w:.8,layer:1});
     }
     /* stovai su rozetemis kas 0,5 m */
@@ -442,6 +450,7 @@
     }
     dim([0,-1.1,0],[len,-1.1,0],len+' m',[0,.2]);
     dim([len+1,0,0],[len+1,D,0],D+' m',[.2,0]);
+    dim([-.8,0,0],[-.8,0,PH],num(PH)+' m',[.2,0]);
     return {items:items,labels:labels};
   }
 
@@ -536,7 +545,7 @@
     tileEl=tile; setSize(tile.getAttribute('data-sk360')); wings=false; useModel(); reset(); auto=!reduced; last=0; startY=window.scrollY;
     box=document.createElement('div'); box.id='sk360';
     box.setAttribute('role','dialog'); box.setAttribute('aria-label',FOH?'Operatorinė FOH, sukama schema':'Scena '+PW+' x '+PD+' m, sukama schema');
-    box.innerHTML=(FOH?'<div class="sk360-head"><div class="sk360-title"><strong>Operatorinė - FOH</strong><button type="button" class="sk360-wings sk360-foh" aria-pressed="false">6×4</button></div><span><span class="sk360-fohsize">4 × 4 m</span> · Layher konstrukcija · vienšlaitis stogas</span></div>':'<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos '+num(COL)+' m · pakyla '+num(PH)+' m'+(MONO?' · vienšlaitis stogas':'')+' · balastas po 1 t<span class="sk360-extra"></span></span></div>')
+    box.innerHTML=(FOH?'<div class="sk360-head"><div class="sk360-title"><strong>Operatorinė - FOH</strong><button type="button" class="sk360-wings sk360-foh" aria-pressed="false">6×4</button></div><span><span class="sk360-fohsize">4 × 4 m</span> · pakyla 0,4 m · Layher konstrukcija · vienšlaitis stogas</span></div>':'<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos '+num(COL)+' m · pakyla '+num(PH)+' m'+(MONO?' · vienšlaitis stogas':'')+' · balastas po 1 t<span class="sk360-extra"></span></span></div>')
       +'<button type="button" class="sk360-x" aria-label="Uždaryti">&times;</button>'
       +'<canvas></canvas>'
       +'<div class="sk360-foot"><span>Judinkite pelę ar braukite pirštu, kad pasuktumėte</span><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div>';
