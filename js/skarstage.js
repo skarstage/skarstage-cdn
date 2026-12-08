@@ -276,6 +276,19 @@
       });
       truss([x-H,y-H,.15],[x-H,y-H,COL],[TH,0,0],[0,TH,0],.55,'#b9bdc4',1.7);
       box(x,y,COL,COL+.28,H+.06);
+      tank(x+(x<SW/2?-.35:.35),y+.85);
+    }
+    /* juoda 1 t balastine talpa uz kolonos; patraukta i isore, kad nelistu i pakyla */
+    function tank(cx,cy){
+      var a=cx-.5, b=cx+.5, c=cy-.5, d=cy+.5, h=1.1, edge='#8b9099';
+      [[[a,c,0],[b,c,0],[b,c,h],[a,c,h],'#0b0b0c'],
+       [[a,d,0],[b,d,0],[b,d,h],[a,d,h],'#0b0b0c'],
+       [[a,c,0],[a,d,0],[a,d,h],[a,c,h],'#141416'],
+       [[b,c,0],[b,d,0],[b,d,h],[b,c,h],'#141416'],
+       [[a,c,h],[b,c,h],[b,d,h],[a,d,h],'#232326']].forEach(function(f){
+        items.push({p:f.slice(0,4),f:f[4],c:edge,w:1,solid:true});
+      });
+      poly([[cx-.14,cy-.14,h+.02],[cx+.14,cy-.14,h+.02],[cx+.14,cy+.14,h+.02],[cx-.14,cy+.14,h+.02]],'#3a3b40','#8b9099');
     }
     var x0=(SW-PW)/2, y0=(SD-PD)/2, x1=x0+PW, y1=y0+PD, i, j, BK='#8b909a';
 
@@ -394,7 +407,7 @@
     list.forEach(function(o){
       ctx.beginPath(); ctx.moveTo(o.q[0][0],o.q[0][1]);
       for(var i=1;i<o.q.length;i++) ctx.lineTo(o.q[i][0],o.q[i][1]);
-      if(o.it.f){ctx.closePath(); ctx.globalAlpha=.6; ctx.fillStyle=o.it.f; ctx.fill(); ctx.globalAlpha=1;}
+      if(o.it.f){ctx.closePath(); ctx.globalAlpha=o.it.solid?1:.6;ctx.fillStyle=o.it.f; ctx.fill(); ctx.globalAlpha=1;}
       ctx.strokeStyle=o.it.c; ctx.lineWidth=o.it.w*lw; ctx.stroke();
     });
     ctx.font='600 '+(W<500?11:13)+'px Poppins,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -449,7 +462,7 @@
     tileEl=tile; setSize(tile.getAttribute('data-sk360')); wings=false; useModel(); reset(); auto=!reduced; last=0; startY=window.scrollY;
     box=document.createElement('div'); box.id='sk360';
     box.setAttribute('role','dialog'); box.setAttribute('aria-label','Scena '+PW+' x '+PD+' m, sukama schema');
-    box.innerHTML='<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos '+num(COL)+' m · pakyla '+num(PH)+' m'+(MONO?' · vienšlaitis stogas':'')+'<span class="sk360-extra"></span></span></div>'
+    box.innerHTML='<div class="sk360-head"><div class="sk360-title"><strong>Scena '+PW+' × '+PD+' m</strong><button type="button" class="sk360-wings" aria-pressed="false">Su wing’ais</button></div><span>Konstrukcija '+num(SW)+' × '+num(SD)+' m · kolonos '+num(COL)+' m · pakyla '+num(PH)+' m'+(MONO?' · vienšlaitis stogas':'')+' · balastas po 1 t<span class="sk360-extra"></span></span></div>'
       +'<button type="button" class="sk360-x" aria-label="Uždaryti">&times;</button>'
       +'<canvas></canvas>'
       +'<div class="sk360-foot"><span>Judinkite pelę ar braukite pirštu, kad pasuktumėte</span><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div>';
