@@ -223,9 +223,8 @@
   document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("header a");if(a)reassert();},true);
 })();
 
-/* SKP-SCENA-360 v1 */
+/* SKP-SCENA-360 v2 */
 (function(){
-  var CARD=/STANDARTINĖS LAUKO SCENOS/i;
   /* matmenys, m */
   var PW=12, PD=10, PH=1.6, SW=12.5, SD=10.5, COL=10, ZT=9.1, RISE=2, TH=0.45;
   var model=null;
@@ -326,20 +325,23 @@
     return {items:items,labels:labels};
   }
 
-  var box=null, cv=null, ctx=null, az, el, zoom, auto, frame=0, last=0, lastFocus=null, prevOverflow='', pointers={}, pinch=0;
+  /* Permatomas langas virs 12x10 langelio: atsiveria uzvedus pele, ant telefono - palietus */
+  var box=null, cv=null, ctx=null, az, el, zoom, auto, frame=0, last=0, pointers={}, pinch=0, openT=0, closeT=0, tileEl=null, mouse=null, startY=0;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function reset(){az=-.55; el=.38; zoom=1;}
   function request(){if(!frame) frame=requestAnimationFrame(tick);}
   function tick(t){
     frame=0; if(!box) return;
-    if(auto){ az+=Math.min(60,t-(last||t))*.00018; request(); }
+    if(auto){ az+=Math.min(60,t-(last||t))*.00025; request(); }
     last=t; draw();
   }
   function draw(){
-    var r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1), W=r.width, H=r.height;
+    /* offsetWidth, ne getBoundingClientRect: isdidinimo animacija neturi keisti drobes dydzio */
+    var W=cv.offsetWidth, H=cv.offsetHeight, dpr=Math.min(2,window.devicePixelRatio||1);
     if(!W||!H) return;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/(W<500?21.5:23),H/19)*zoom;
+    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/(W<500?21.5:23),H/18.5)*zoom;
     function pr(p){
       var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-5.4, X=x*ca-y*sa, Y=x*sa+y*ca;
       return [W/2+X*k, H*.47-(z*ce+Y*se)*k, Y*ce-z*se];
@@ -352,50 +354,65 @@
     list.forEach(function(o){
       ctx.beginPath(); ctx.moveTo(o.q[0][0],o.q[0][1]);
       for(var i=1;i<o.q.length;i++) ctx.lineTo(o.q[i][0],o.q[i][1]);
-      if(o.it.f){ctx.closePath(); ctx.fillStyle=o.it.f; ctx.fill();}
+      if(o.it.f){ctx.closePath(); ctx.globalAlpha=.6; ctx.fillStyle=o.it.f; ctx.fill(); ctx.globalAlpha=1;}
       ctx.strokeStyle=o.it.c; ctx.lineWidth=o.it.w*lw; ctx.stroke();
     });
-    ctx.font='600 '+(W<500?11:14)+'px Poppins,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='600 '+(W<500?11:13)+'px Poppins,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     model.labels.forEach(function(l){
-      var q=pr(l.p), w=ctx.measureText(l.t).width+12, h=W<500?18:22;
+      var q=pr(l.p), w=ctx.measureText(l.t).width+12, h=W<500?18:21;
       q[0]=Math.max(w/2+3,Math.min(W-w/2-3,q[0]));
-      ctx.fillStyle='rgba(0,0,0,.78)'; ctx.fillRect(q[0]-w/2,q[1]-h/2,w,h);
+      ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(q[0]-w/2,q[1]-h/2,w,h);
       ctx.fillStyle='#fff'; ctx.fillText(l.t,q[0],q[1]);
     });
   }
   function clamp(){el=Math.max(0,Math.min(1.45,el)); zoom=Math.max(.6,Math.min(3,zoom));}
   function stop(){auto=false;}
+  function place(){
+    var r=tileEl.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=window.innerHeight;
+    var w=Math.min(680,vw-16), h=Math.min(540,vh-16);
+    var left=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2)), top=Math.max(8,Math.min(vh-h-8,r.top+r.height/2-h/2));
+    box.style.width=w+'px'; box.style.height=h+'px'; box.style.left=left+'px'; box.style.top=top+'px';
+    /* didejimas prasideda is pacio langelio */
+    box.style.transformOrigin=(r.left+r.width/2-left)+'px '+(r.top+r.height/2-top)+'px';
+  }
+  function close(){
+    clearTimeout(openT); clearTimeout(closeT);
+    if(!box) return;
+    cancelAnimationFrame(frame); frame=0;
+    if(box.parentNode) box.parentNode.removeChild(box);
+    box=null; pointers={}; mouse=null;
+    window.removeEventListener('scroll',onScroll);
+    window.removeEventListener('resize',onResize);
+    document.removeEventListener('keydown',onKey);
+    document.removeEventListener('pointerdown',outside,true);
+  }
+  function onScroll(){ if(Math.abs(window.scrollY-startY)>40) close(); }
+  function onResize(){ if(box){place(); request();} }
+  function outside(e){ if(box&&!box.contains(e.target)&&!(tileEl&&tileEl.contains(e.target))) close(); }
   function onKey(e){
     if(!box) return;
-    if(e.key==='Escape') return close();
+    if(e.key==='Escape'){var t=tileEl; close(); if(t&&t.focus) t.focus({preventScroll:true}); return;}
     var m={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
     if(!m) return; e.preventDefault(); stop(); az+=m[0]; el+=m[1]; clamp(); request();
   }
-  function close(){
-    if(!box) return;
-    cancelAnimationFrame(frame); frame=0;
-    box.parentNode&&box.parentNode.removeChild(box); box=null; pointers={};
-    document.documentElement.style.overflow=prevOverflow;
-    window.removeEventListener('resize',request);
-    document.removeEventListener('keydown',onKey);
-    if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
-  }
-  function open(){
+  function leaveSoon(){ clearTimeout(closeT); closeT=setTimeout(function(){ if(!Object.keys(pointers).length) close(); },300); }
+  function open(tile){
+    clearTimeout(closeT);
     if(box) return;
-    model=model||build(); lastFocus=document.activeElement; reset();
-    auto=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); last=0;
+    tileEl=tile; model=model||build(); reset(); auto=!reduced; last=0; startY=window.scrollY;
     box=document.createElement('div'); box.id='sk360';
-    box.innerHTML='<div class="sk360-win" role="dialog" aria-modal="true" aria-labelledby="sk360-title">'
-      +'<div class="sk360-head"><h2 id="sk360-title">Scena 12 × 10 m</h2><p>Konstrukcija 12,5 × 10,5 m · kolonos 10 m · pakylos aukštis 1,6 m</p></div>'
+    box.setAttribute('role','dialog'); box.setAttribute('aria-label','Scena 12 x 10 m, sukama schema');
+    box.innerHTML='<div class="sk360-head"><strong>Scena 12 × 10 m</strong><span>Konstrukcija 12,5 × 10,5 m · kolonos 10 m · pakyla 1,6 m</span></div>'
       +'<button type="button" class="sk360-x" aria-label="Uždaryti">&times;</button>'
-      +'<canvas tabindex="0" aria-label="Sukama 3D scenos schema"></canvas>'
-      +'<div class="sk360-foot"><p>Sukite pele ar pirštu, artinkite rateliu ar dviem pirštais. Schema supaprastinta.</p>'
-      +'<div><button type="button" class="sk360-reset">Pradinis vaizdas</button><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div></div></div>';
+      +'<canvas></canvas>'
+      +'<div class="sk360-foot"><span>Judinkite pelę ar braukite pirštu, kad pasuktumėte</span><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div>';
     document.body.appendChild(box);
     cv=box.querySelector('canvas'); ctx=cv.getContext('2d');
+    place();
+    box.addEventListener('pointerenter',function(){clearTimeout(closeT);});
+    box.addEventListener('pointerleave',function(e){ mouse=null; if(e.pointerType==='mouse') leaveSoon(); });
     box.addEventListener('click',function(e){
-      if(e.target===box||e.target.closest('.sk360-x')) return close();
-      if(e.target.closest('.sk360-reset')){stop(); reset(); request();}
+      if(e.target.closest('.sk360-x')) return close();
       if(e.target.closest('.sk360-cta')){
         e.preventDefault(); close();
         var f=document.getElementById('uzklausa'); if(f) f.scrollIntoView({behavior:'smooth'});
@@ -403,42 +420,45 @@
     });
     cv.addEventListener('pointerdown',function(e){stop(); pointers[e.pointerId]=[e.clientX,e.clientY]; pinch=0; try{cv.setPointerCapture(e.pointerId);}catch(x){}});
     cv.addEventListener('pointermove',function(e){
-      var p=pointers[e.pointerId]; if(!p) return;
-      var dx=e.clientX-p[0], dy=e.clientY-p[1]; pointers[e.pointerId]=[e.clientX,e.clientY];
+      var p=pointers[e.pointerId];
+      if(!p){
+        /* pele sukama ir nenuspaudus mygtuko */
+        if(e.pointerType!=='mouse') return;
+        if(mouse){ var mx=e.clientX-mouse[0], my=e.clientY-mouse[1]; if(mx||my){stop(); az+=mx*.01; el+=my*.004; clamp(); request();} }
+        mouse=[e.clientX,e.clientY]; return;
+      }
+      var dx=e.clientX-p[0], dy=e.clientY-p[1]; pointers[e.pointerId]=[e.clientX,e.clientY]; mouse=null;
       var ids=Object.keys(pointers);
       if(ids.length>1){
         var a=pointers[ids[0]], b=pointers[ids[1]], d=Math.hypot(a[0]-b[0],a[1]-b[1]);
         if(pinch) zoom*=d/pinch; pinch=d;
-      } else { az+=dx*.008; el+=dy*.006; }
+      } else { az+=dx*.01; el+=dy*.006; }
       clamp(); request();
     });
     function up(e){delete pointers[e.pointerId]; pinch=0;}
     cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
     cv.addEventListener('wheel',function(e){e.preventDefault(); stop(); zoom*=e.deltaY<0?1.1:1/1.1; clamp(); request();},{passive:false});
-    window.addEventListener('resize',request);
+    window.addEventListener('scroll',onScroll,{passive:true});
+    window.addEventListener('resize',onResize);
     document.addEventListener('keydown',onKey);
-    prevOverflow=document.documentElement.style.overflow;
-    document.documentElement.style.overflow='hidden';
-    box.querySelector('.sk360-x').focus({preventScroll:true});
+    document.addEventListener('pointerdown',outside,true);
     draw(); request();
   }
 
-  function cardOf(t){var c=t&&t.closest&&t.closest('.sk-card'); return c&&CARD.test(c.textContent)?c:null;}
-  document.addEventListener('click',function(e){
-    if(!cardOf(e.target)) return; e.preventDefault(); e.stopPropagation(); open();
-  },true);
-  document.addEventListener('keydown',function(e){
-    if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('sk360-card')){e.preventDefault(); open();}
-  });
-  /* zenklelis ant korteles, kad matytusi, jog ja galima atidaryti */
+  /* 12x10 langelis skiltyje "Keturi lauko scenu dydziai" */
   function mark(){
-    [].forEach.call(document.querySelectorAll('.sk-card'),function(c){
-      if(!CARD.test(c.textContent)||c.querySelector('.sk360-badge')) return;
-      c.classList.add('sk360-card'); c.setAttribute('role','button'); c.setAttribute('tabindex','0');
+    [].forEach.call(document.querySelectorAll('#sk-sizes .sk-size'),function(c){
+      var d=c.querySelector('.sk-size-dim');
+      if(!d||!/^12×10/.test(d.textContent)||c.classList.contains('sk360-tile')) return;
+      c.classList.add('sk360-tile'); c.setAttribute('role','button'); c.setAttribute('tabindex','0');
       var b=document.createElement('span'); b.className='sk360-badge'; b.textContent='360°'; c.appendChild(b);
+      c.addEventListener('pointerenter',function(e){ if(e.pointerType!=='mouse') return; clearTimeout(closeT); clearTimeout(openT); openT=setTimeout(function(){open(c);},180); });
+      c.addEventListener('pointerleave',function(e){ if(e.pointerType!=='mouse') return; clearTimeout(openT); if(box) leaveSoon(); });
+      c.addEventListener('click',function(){ clearTimeout(openT); open(c); });
+      c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault(); open(c);} });
     });
   }
-  var t; new MutationObserver(function(){clearTimeout(t); t=setTimeout(mark,300);}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  var t; new MutationObserver(function(){clearTimeout(t); t=setTimeout(mark,300);}).observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(mark,1000);
 })();
 
