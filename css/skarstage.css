@@ -196,3 +196,5 @@ a.grid-button--primary:hover,button.grid-button--primary:hover,.layout-element__
 @keyframes skCardTitle{from{opacity:0}to{opacity:1}}
 /* pagrindiniame puslapyje mazas logotipas kampe nerodomas nuo pat uzkrovimo (kol didysis neperskrenda i juosta) */
 html:not(.sk-logo-docked) body:has(#ai-RfWFZS) .block-header-logo__image{opacity:0!important}
+/* mygtukas be savo spalvos perejimo: spalva tiesiog seka --sk-red (kitaip Chrome "uzstringa" ir persoka) */
+a.grid-button--primary,button.grid-button--primary,.layout-element__component--GridForm button.grid-button,.sk-btn{transition:color .2s ease,transform .25s ease,box-shadow .25s ease!important}
