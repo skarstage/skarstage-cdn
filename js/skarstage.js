@@ -331,7 +331,7 @@
       var fe=wg?H:.7;
       truss([-fe,-H,ZT],[SW+fe,-H,ZT],[0,TH,0],[0,0,TH]);
       truss([-.7,SD-H,ZB],[SW+.7,SD-H,ZB],[0,TH,0],[0,0,TH]);
-      [0,mid,SW].forEach(function(x){truss([x-H,0,ZT],[x-H,SD,ZB],[TH,0,0],[0,0,TH]);});
+      [0,SW].forEach(function(x){truss([x-H,0,ZT],[x-H,SD,ZB],[TH,0,0],[0,0,TH]);});
       cable([0,0,ZT+TH],[SW,SD,ZB+TH]); cable([SW,0,ZT+TH],[0,SD,ZB+TH]);
     } else {
     [0,SD].forEach(function(y){
