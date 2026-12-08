@@ -276,11 +276,11 @@
       });
       truss([x-H,y-H,.15],[x-H,y-H,COL],[TH,0,0],[0,TH,0],.55,'#b9bdc4',1.7);
       box(x,y,COL,COL+.28,H+.06);
-      tank(x+(x<SW/2?-.35:.35),y+.85);
+      tank(x,y+(y<SD/2?-1.05:1.05));
     }
-    /* juoda 1 t balastine talpa uz kolonos; patraukta i isore, kad nelistu i pakyla */
+    /* juoda 1 t balastine talpa: per viduri tarp dvieju koju, is scenos isores (priekyje - pries kolona, gale - uz jos) */
     function tank(cx,cy){
-      var a=cx-.5, b=cx+.5, c=cy-.5, d=cy+.5, h=1.1, edge='#8b9099';
+      var a=cx-.45, b=cx+.45, c=cy-.45, d=cy+.45, h=1.1, edge='#8b9099';
       [[[a,c,0],[b,c,0],[b,c,h],[a,c,h],'#0b0b0c'],
        [[a,d,0],[b,d,0],[b,d,h],[a,d,h],'#0b0b0c'],
        [[a,c,0],[a,d,0],[a,d,h],[a,c,h],'#141416'],
