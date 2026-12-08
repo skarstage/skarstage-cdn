@@ -311,15 +311,16 @@
     [0,SW].forEach(function(x){cable([x,0,ZT+TH],[mid,SD,top]); cable([x,SD,ZT+TH],[mid,0,top]);});
 
     /* matmenys */
-    function dim(a,b,text,tick){
+    function dim(a,b,text,tick,at){
       line(a,b,1,'#ffffff');
       [a,b].forEach(function(p){line([p[0]-tick[0],p[1]-tick[1],p[2]-tick[2]],add(p,tick),1,'#ffffff');});
-      labels.push({p:lerp(a,b,.5),t:text});
+      labels.push({p:lerp(a,b,at||.5),t:text});
     }
-    dim([x0,-1.9,0],[x1,-1.9,0],'12 m',[0,.25,0]);
-    dim([0,-3.4,0],[SW,-3.4,0],'12,5 m',[0,.25,0]);
-    dim([SW+1.9,y0,0],[SW+1.9,y1,0],'10 m',[.25,0,0]);
-    dim([SW+3.4,0,0],[SW+3.4,SD,0],'10,5 m',[.25,0,0]);
+    /* skaiciai skirtingose linijos vietose, kad siaurame ekrane nepersidengtu */
+    dim([x0,-1.9,0],[x1,-1.9,0],'12 m',[0,.25,0],.3);
+    dim([0,-3.4,0],[SW,-3.4,0],'12,5 m',[0,.25,0],.72);
+    dim([SW+1.9,y0,0],[SW+1.9,y1,0],'10 m',[.25,0,0],.28);
+    dim([SW+3.4,0,0],[SW+3.4,SD,0],'10,5 m',[.25,0,0],.74);
     dim([SW+1.6,SD,0],[SW+1.6,SD,COL],'10 m',[.25,0,0]);
     dim([-1.6,0,0],[-1.6,0,PH],'1,6 m',[.25,0,0]);
     return {items:items,labels:labels};
@@ -338,7 +339,7 @@
     if(!W||!H) return;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/23,H/19)*zoom;
+    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/(W<500?20:23),H/19)*zoom;
     function pr(p){
       var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-5.4, X=x*ca-y*sa, Y=x*sa+y*ca;
       return [W/2+X*k, H*.47-(z*ce+Y*se)*k, Y*ce-z*se];
