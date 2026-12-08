@@ -223,6 +223,223 @@
   document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("header a");if(a)reassert();},true);
 })();
 
+/* SKP-SCENA-360 v1 */
+(function(){
+  var CARD=/STANDARTINĖS LAUKO SCENOS/i;
+  /* matmenys, m */
+  var PW=12, PD=10, PH=1.6, SW=12.5, SD=10.5, COL=10, ZT=9.1, RISE=2, TH=0.45;
+  var model=null;
+
+  function build(){
+    var items=[], labels=[], H=TH/2;
+    function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+    function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+    function line(a,b,w,c){items.push({p:[a,b],w:w,c:c});}
+    function poly(p,f,c){items.push({p:p,f:f,c:c,w:.8});}
+    function truss(a,b,o1,o2,seg,c,w){
+      seg=seg||.6; c=c||'#c9ccd2'; w=w||1.4;
+      var n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/seg)), q=[[0,0,0],o1,add(o1,o2),o2], i,k;
+      for(i=0;i<4;i++) for(k=0;k<n;k++){
+        var s=k%2?q[(i+1)%4]:q[i], e=k%2?q[i]:q[(i+1)%4];
+        line(add(lerp(a,b,k/n),s),add(lerp(a,b,(k+1)/n),e),.6,'#7d828c');
+      }
+      for(i=0;i<4;i++) for(k=0;k<n;k++) line(add(lerp(a,b,k/n),q[i]),add(lerp(a,b,(k+1)/n),q[i]),w,c);
+      [0,1].forEach(function(t){for(var j=0;j<4;j++) line(add(lerp(a,b,t),q[j]),add(lerp(a,b,t),q[(j+1)%4]),.9,c);});
+    }
+    function box(cx,cy,z0,z1,h){
+      var a=cx-h,b=cx+h,c=cy-h,d=cy+h;
+      poly([[a,c,z0],[b,c,z0],[b,c,z1],[a,c,z1]],'#8d929b','#555');
+      poly([[a,d,z0],[b,d,z0],[b,d,z1],[a,d,z1]],'#8d929b','#555');
+      poly([[a,c,z0],[a,d,z0],[a,d,z1],[a,c,z1]],'#777c85','#555');
+      poly([[b,c,z0],[b,d,z0],[b,d,z1],[b,c,z1]],'#777c85','#555');
+      poly([[a,c,z1],[b,c,z1],[b,d,z1],[a,d,z1]],'#b5b9c1','#555');
+    }
+    function tower(x,y){
+      [[-1.25,0],[1.25,0],[0,-1.25],[0,1.25]].forEach(function(d){
+        var end=[x+d[0],y+d[1],.08];
+        line([x,y,.28],end,3,'#a9adb5');
+        line([x,y,1.25],lerp([x,y,.2],end,.7),1.8,'#a9adb5');
+        line(end,[end[0],end[1],-.06],2.4,'#a9adb5');
+      });
+      truss([x-H,y-H,.15],[x-H,y-H,COL],[TH,0,0],[0,TH,0],.55,'#b9bdc4',1.7);
+      box(x,y,COL,COL+.28,H+.06);
+    }
+    var x0=(SW-PW)/2, y0=(SD-PD)/2, x1=x0+PW, y1=y0+PD, i, j, BK='#8b909a';
+
+    /* pakylos karkasas */
+    for(i=0;i<=6;i++) for(j=0;j<=5;j++){
+      var x=x0+i*2, y=y0+j*2;
+      line([x,y,0],[x,y,PH-.12],2,BK); line([x-.12,y,0],[x+.12,y,0],2.4,BK);
+      [.25,PH-.18].forEach(function(z){
+        if(i<6) line([x,y,z],[x+2,y,z],1.4,BK);
+        if(j<5) line([x,y,z],[x,y+2,z],1.4,BK);
+      });
+    }
+    function brace(a,b,k){var lo=.25,hi=PH-.18; line([a[0],a[1],k%2?hi:lo],[b[0],b[1],k%2?lo:hi],1.2,'#6d727b');}
+    for(i=0;i<6;i++){brace([x0+i*2,y0],[x0+i*2+2,y0],i); brace([x0+i*2,y1],[x0+i*2+2,y1],i);}
+    for(j=0;j<5;j++){brace([x0,y0+j*2],[x0,y0+j*2+2],j); brace([x1,y0+j*2],[x1,y0+j*2+2],j);}
+
+    /* deklas: plytelemis, kad teisingai persidengtu sukant */
+    for(i=0;i<6;i++) for(j=0;j<10;j++){
+      var a=x0+i*2, b=y0+j;
+      poly([[a,b,PH],[a+2,b,PH],[a+2,b+1,PH],[a,b+1,PH]],(i+j)%2?'#4a4d54':'#53565e','#2a2c31');
+    }
+
+    /* tureklai: galas ir sonai */
+    function rail(a,b,n){
+      for(var k=0;k<=n;k++){var p=lerp(a,b,k/n); line(p,add(p,[0,0,1.08]),2,'#aeb2ba');}
+      [.55,1].forEach(function(z){for(var k=0;k<n;k++) line(add(lerp(a,b,k/n),[0,0,z]),add(lerp(a,b,(k+1)/n),[0,0,z]),1.5,'#aeb2ba');});
+    }
+    rail([x0,y1,PH],[x1,y1,PH],6); rail([x0,y0,PH],[x0,y1,PH],5); rail([x1,y0,PH],[x1,y1,PH],5);
+
+    tower(0,0); tower(SW,0); tower(0,SD); tower(SW,SD);
+
+    /* temples */
+    function cable(a,b){for(var k=0;k<8;k++) line(lerp(a,b,k/8),lerp(a,b,(k+1)/8),.9,'#e5371f');}
+    cable([0,SD,ZT],[SW,SD,.3]); cable([SW,SD,ZT],[0,SD,.3]);
+    [0,SW].forEach(function(x){cable([x,0,ZT],[x,SD,.3]); cable([x,SD,ZT],[x,0,.3]);});
+
+    /* stogas */
+    var mid=SW/2, top=ZT+RISE+TH;
+    [0,SD].forEach(function(y){
+      truss([-.7,y-H,ZT],[SW+.7,y-H,ZT],[0,TH,0],[0,0,TH]);
+      truss([.2,y-H,ZT+TH],[mid,y-H,ZT+RISE],[0,TH,0],[0,0,TH]);
+      truss([mid,y-H,ZT+RISE],[SW-.2,y-H,ZT+TH],[0,TH,0],[0,0,TH]);
+      truss([mid-H,y-H,ZT+TH],[mid-H,y-H,ZT+RISE],[TH,0,0],[0,TH,0]);
+    });
+    [0,mid,SW].forEach(function(x){var z=x===mid?ZT+RISE:ZT; truss([x-H,0,z],[x-H,SD,z],[TH,0,0],[0,0,TH]);});
+    [0,SW].forEach(function(x){cable([x,0,ZT+TH],[mid,SD,top]); cable([x,SD,ZT+TH],[mid,0,top]);});
+
+    /* matmenys */
+    function dim(a,b,text,tick){
+      line(a,b,1,'#ffffff');
+      [a,b].forEach(function(p){line([p[0]-tick[0],p[1]-tick[1],p[2]-tick[2]],add(p,tick),1,'#ffffff');});
+      labels.push({p:lerp(a,b,.5),t:text});
+    }
+    dim([x0,-1.9,0],[x1,-1.9,0],'12 m',[0,.25,0]);
+    dim([0,-3.4,0],[SW,-3.4,0],'12,5 m',[0,.25,0]);
+    dim([SW+1.9,y0,0],[SW+1.9,y1,0],'10 m',[.25,0,0]);
+    dim([SW+3.4,0,0],[SW+3.4,SD,0],'10,5 m',[.25,0,0]);
+    dim([SW+1.6,SD,0],[SW+1.6,SD,COL],'10 m',[.25,0,0]);
+    dim([-1.6,0,0],[-1.6,0,PH],'1,6 m',[.25,0,0]);
+    return {items:items,labels:labels};
+  }
+
+  var box=null, cv=null, ctx=null, az, el, zoom, auto, frame=0, last=0, lastFocus=null, prevOverflow='', pointers={}, pinch=0;
+  function reset(){az=-.55; el=.38; zoom=1;}
+  function request(){if(!frame) frame=requestAnimationFrame(tick);}
+  function tick(t){
+    frame=0; if(!box) return;
+    if(auto){ az+=Math.min(60,t-(last||t))*.00018; request(); }
+    last=t; draw();
+  }
+  function draw(){
+    var r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1), W=r.width, H=r.height;
+    if(!W||!H) return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);}
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    var ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el), k=Math.min(W/23,H/19)*zoom;
+    function pr(p){
+      var x=p[0]-SW/2, y=p[1]-SD/2, z=p[2]-5.4, X=x*ca-y*sa, Y=x*sa+y*ca;
+      return [W/2+X*k, H*.47-(z*ce+Y*se)*k, Y*ce-z*se];
+    }
+    var list=model.items.map(function(it){
+      var q=it.p.map(pr), d=0; q.forEach(function(v){d+=v[2];}); return {it:it,q:q,d:d/q.length};
+    }).sort(function(a,b){return b.d-a.d;});
+    var lw=Math.max(.55,Math.min(1.8,k/32));
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    list.forEach(function(o){
+      ctx.beginPath(); ctx.moveTo(o.q[0][0],o.q[0][1]);
+      for(var i=1;i<o.q.length;i++) ctx.lineTo(o.q[i][0],o.q[i][1]);
+      if(o.it.f){ctx.closePath(); ctx.fillStyle=o.it.f; ctx.fill();}
+      ctx.strokeStyle=o.it.c; ctx.lineWidth=o.it.w*lw; ctx.stroke();
+    });
+    ctx.font='600 '+(W<500?11:14)+'px Poppins,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    model.labels.forEach(function(l){
+      var q=pr(l.p), w=ctx.measureText(l.t).width+12, h=W<500?18:22;
+      ctx.fillStyle='rgba(0,0,0,.78)'; ctx.fillRect(q[0]-w/2,q[1]-h/2,w,h);
+      ctx.fillStyle='#fff'; ctx.fillText(l.t,q[0],q[1]);
+    });
+  }
+  function clamp(){el=Math.max(0,Math.min(1.45,el)); zoom=Math.max(.6,Math.min(3,zoom));}
+  function stop(){auto=false;}
+  function onKey(e){
+    if(!box) return;
+    if(e.key==='Escape') return close();
+    var m={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
+    if(!m) return; e.preventDefault(); stop(); az+=m[0]; el+=m[1]; clamp(); request();
+  }
+  function close(){
+    if(!box) return;
+    cancelAnimationFrame(frame); frame=0;
+    box.parentNode&&box.parentNode.removeChild(box); box=null; pointers={};
+    document.documentElement.style.overflow=prevOverflow;
+    window.removeEventListener('resize',request);
+    document.removeEventListener('keydown',onKey);
+    if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
+  }
+  function open(){
+    if(box) return;
+    model=model||build(); lastFocus=document.activeElement; reset();
+    auto=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); last=0;
+    box=document.createElement('div'); box.id='sk360';
+    box.innerHTML='<div class="sk360-win" role="dialog" aria-modal="true" aria-labelledby="sk360-title">'
+      +'<div class="sk360-head"><h2 id="sk360-title">Scena 12 × 10 m</h2><p>Konstrukcija 12,5 × 10,5 m · kolonos 10 m · pakylos aukštis 1,6 m</p></div>'
+      +'<button type="button" class="sk360-x" aria-label="Uždaryti">&times;</button>'
+      +'<canvas tabindex="0" aria-label="Sukama 3D scenos schema"></canvas>'
+      +'<div class="sk360-foot"><p>Sukite pele ar pirštu, artinkite rateliu ar dviem pirštais. Schema supaprastinta.</p>'
+      +'<div><button type="button" class="sk360-reset">Pradinis vaizdas</button><a class="sk360-cta" href="#uzklausa">Gauti pasiūlymą</a></div></div></div>';
+    document.body.appendChild(box);
+    cv=box.querySelector('canvas'); ctx=cv.getContext('2d');
+    box.addEventListener('click',function(e){
+      if(e.target===box||e.target.closest('.sk360-x')) return close();
+      if(e.target.closest('.sk360-reset')){stop(); reset(); request();}
+      if(e.target.closest('.sk360-cta')){
+        e.preventDefault(); close();
+        var f=document.getElementById('uzklausa'); if(f) f.scrollIntoView({behavior:'smooth'});
+      }
+    });
+    cv.addEventListener('pointerdown',function(e){stop(); pointers[e.pointerId]=[e.clientX,e.clientY]; pinch=0; try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+    cv.addEventListener('pointermove',function(e){
+      var p=pointers[e.pointerId]; if(!p) return;
+      var dx=e.clientX-p[0], dy=e.clientY-p[1]; pointers[e.pointerId]=[e.clientX,e.clientY];
+      var ids=Object.keys(pointers);
+      if(ids.length>1){
+        var a=pointers[ids[0]], b=pointers[ids[1]], d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+        if(pinch) zoom*=d/pinch; pinch=d;
+      } else { az+=dx*.008; el+=dy*.006; }
+      clamp(); request();
+    });
+    function up(e){delete pointers[e.pointerId]; pinch=0;}
+    cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',function(e){e.preventDefault(); stop(); zoom*=e.deltaY<0?1.1:1/1.1; clamp(); request();},{passive:false});
+    window.addEventListener('resize',request);
+    document.addEventListener('keydown',onKey);
+    prevOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';
+    box.querySelector('.sk360-x').focus({preventScroll:true});
+    draw(); request();
+  }
+
+  function cardOf(t){var c=t&&t.closest&&t.closest('.sk-card'); return c&&CARD.test(c.textContent)?c:null;}
+  document.addEventListener('click',function(e){
+    if(!cardOf(e.target)) return; e.preventDefault(); e.stopPropagation(); open();
+  },true);
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('sk360-card')){e.preventDefault(); open();}
+  });
+  /* zenklelis ant korteles, kad matytusi, jog ja galima atidaryti */
+  function mark(){
+    [].forEach.call(document.querySelectorAll('.sk-card'),function(c){
+      if(!CARD.test(c.textContent)||c.querySelector('.sk360-badge')) return;
+      c.classList.add('sk360-card'); c.setAttribute('role','button'); c.setAttribute('tabindex','0');
+      var b=document.createElement('span'); b.className='sk360-badge'; b.textContent='360°'; c.appendChild(b);
+    });
+  }
+  var t; new MutationObserver(function(){clearTimeout(t); t=setTimeout(mark,300);}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  setTimeout(mark,1000);
+})();
+
 /* SKP-SLAPUKAI v1 */
 (function(){
   /* Kai atsiras ID, irasyti cia. Tuscia = niekas neikeliama.
